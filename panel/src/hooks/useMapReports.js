@@ -63,6 +63,11 @@ export function useMapReports() {
     patterns: data?.patrones || [],
     alerts: data?.alertas || [],
     points: filteredPoints,
-    rawSectors: data?.mapa?.celdas || []
+    rawSectors: data?.mapa?.celdas || [],
+    // De dónde salió lo que se está viendo: si el backend respondió, cuántos
+    // aportes reales llegaron y cuántos quedaron ocultos por el umbral de
+    // k-anonimato. El tablero lo muestra en pantalla; ver datos sin saber su
+    // procedencia es lo que la competencia sanciona como información falsa.
+    connection: data?.conexion
   };
 }

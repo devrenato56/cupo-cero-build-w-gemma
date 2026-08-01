@@ -278,18 +278,144 @@ class PasoDe4 extends StatelessWidget {
   }
 }
 
+/// Estado de un caso, en una insignia legible.
+///
+/// Se usa en la lista del historial y en la ficha del caso, así que vive aquí y
+/// no dentro de una pantalla.
+class InsigniaEstado extends StatelessWidget {
+  const InsigniaEstado({
+    super.key,
+    required this.estado,
+    this.hecho,
+    this.icono,
+  });
+
+  final String estado;
+
+  /// `true` pinta la insignia en azul institucional, para cosas que la persona
+  /// ya hizo. Por defecto se deduce: solo "Guardado" es un estado neutro.
+  final bool? hecho;
+
+  final IconData? icono;
+
+  @override
+  Widget build(BuildContext context) {
+    final resaltado = hecho ?? (estado != 'Guardado');
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Espacio.canal,
+        vertical: Espacio.base,
+      ),
+      decoration: BoxDecoration(
+        color: resaltado ? Paleta.primarioSuave : Paleta.superficieBaja,
+        borderRadius: radio,
+        border: Border.all(color: resaltado ? Paleta.primario : Paleta.borde),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icono ??
+                (resaltado ? Icons.check_circle_outline : Icons.lock_outline),
+            size: 20,
+            color: resaltado ? Paleta.primario : Paleta.textoSuave,
+          ),
+          const SizedBox(width: Espacio.base),
+          Text(
+            estado,
+            style: Tipo.etiqueta.copyWith(
+              color: resaltado ? Paleta.primario : Paleta.textoSuave,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El escudo del logotipo, suelto.
+///
+/// Es el archivo real de marca (`assets/logo_solo.png`), no un icono de
+/// Material parecido: la app y el panel web tienen que verse como el mismo
+/// producto. Va marcado como decorativo para lectores de pantalla, porque el
+/// nombre "Cupo Cero" siempre aparece en texto al lado.
+class EscudoCupoCero extends StatelessWidget {
+  const EscudoCupoCero({super.key, this.alto = 28});
+
+  final double alto;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Image.asset(
+        'assets/logo_solo.png',
+        height: alto,
+        filterQuality: FilterQuality.medium,
+      ),
+    );
+  }
+}
+
+/// El logotipo completo, con el nombre incluido.
+///
+/// Para la portada, donde la marca es el contenido y no un adorno.
+class LogotipoCupoCero extends StatelessWidget {
+  const LogotipoCupoCero({super.key, this.alto = 72});
+
+  final double alto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Cupo Cero',
+      image: true,
+      child: Image.asset(
+        'assets/logo_con_letras.png',
+        height: alto,
+        filterQuality: FilterQuality.medium,
+      ),
+    );
+  }
+}
+
 /// Barra superior con la marca.
-AppBar barraCupoCero({bool conVolver = false}) {
+///
+/// Lleva el escudo del logotipo y, como borde inferior, el degradado de los dos
+/// azules de la marca. Es el unico adorno de la barra: sustituye a la linea gris
+/// anterior sin agregar peso visual.
+AppBar barraCupoCero({bool conVolver = false, List<Widget>? acciones}) {
   return AppBar(
     automaticallyImplyLeading: conVolver,
     titleSpacing: conVolver ? 0 : Espacio.margen,
+    actions: acciones,
     title: const Row(
       children: [
-        Icon(Icons.shield, size: 28, color: Paleta.primario),
-        SizedBox(width: Espacio.base),
+        EscudoCupoCero(alto: 30),
+        SizedBox(width: Espacio.base + 2),
         Text('Cupo Cero'),
       ],
     ),
-    shape: const Border(bottom: BorderSide(color: Paleta.borde)),
+    bottom: const _FilamentoMarca(),
   );
+}
+
+/// Franja de 3 px con el degradado del logotipo, al pie de la barra superior.
+class _FilamentoMarca extends StatelessWidget implements PreferredSizeWidget {
+  const _FilamentoMarca();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(3);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 3,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Paleta.primario, Paleta.acento],
+        ),
+      ),
+    );
+  }
 }

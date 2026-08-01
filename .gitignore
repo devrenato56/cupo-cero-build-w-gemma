@@ -16,5 +16,11 @@ google-services.json
 *.task
 *.tflite
 *.litertlm
+
+# El APK que se publica en Firebase Hosting. Vive en panel/public/ para que
+# `npm run build` lo copie a dist/ en cada compilacion, pero son 145 MB de
+# artefacto de build: se reconstruye con `flutter build apk`, no se versiona.
+panel/public/*.apk
+panel/dist/
 .DS_Store
 Thumbs.db

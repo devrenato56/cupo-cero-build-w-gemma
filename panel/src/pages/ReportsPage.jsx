@@ -8,6 +8,8 @@ import { ComplaintDetailModal } from '../components/complaints/ComplaintDetailMo
 import { DerivationModal } from '../components/complaints/DerivationModal';
 import { AssignResponsibleModal } from '../components/complaints/AssignResponsibleModal';
 import { EmptyState } from '../components/common/EmptyState';
+import { DataOriginBanner } from '../components/common/DataOriginBanner';
+import { OrigenChip } from '../components/common/OrigenChip';
 import { LoadingState } from '../components/common/LoadingState';
 import { Badge } from '../components/common/Badge';
 import { FileText, MapPin, Share2, User, ChevronRight } from 'lucide-react';
@@ -16,26 +18,57 @@ import { MODALIDADES, RANGOS } from '../utils/constants';
 export function ReportsPage() {
   const navigate = useNavigate();
   const { selectedDistrict } = useMunicipality();
-  const { points: initialPoints, loading } = useMapReports();
+  const { points: initialPoints, loading, connection } = useMapReports();
 
   const [complaintsState, setComplaintsState] = useState([]);
 
   React.useEffect(() => {
     if (initialPoints && initialPoints.length) {
-      const enriched = initialPoints.map((p, idx) => ({
-        ...p,
-        id: p.id.replace('EXP', 'DEN'),
-        fecha: p.fecha || '2026-08-01',
-        lugar: p.lugar || `${selectedDistrict} - Sector ${(idx % 5) + 1}`,
-        canal: 'App Cupo Cero (Cifrado)',
-        riesgo: idx % 4 === 0 ? 'critico' : (idx % 3 === 0 ? 'Alto' : (idx % 2 === 0 ? 'Medio' : 'Bajo')),
-        estado: p.estado || (idx % 3 === 0 ? 'Pendiente de validación' : (idx % 3 === 1 ? 'Derivado PNP' : 'Resuelto')),
-        responsable: idx % 2 === 0 ? 'Analista M. Gómez' : null,
-        derivacionEntity: idx % 3 === 1 ? 'Comisaría PNP Sectorial' : null,
-        derivacionCode: idx % 3 === 1 ? `OF-PNP-2026-08${idx}` : null,
-        derivacionState: idx % 3 === 1 ? 'Enviada' : 'No derivada',
-        trazabilidadNotas: []
-      }));
+      /*
+        Los casos de demostración se completan con un expediente verosímil
+        —riesgo, responsable, derivación— porque su trabajo es mostrar cómo se
+        ve la bandeja llena.
+
+        Un aporte real NO se completa con nada de eso. Llegan seis campos desde
+        el teléfono y ninguno dice quién lo va a atender ni qué tan grave es.
+        Un caso real que apareciera como "Riesgo crítico, asignado a la Analista
+        M. Gómez, derivado con oficio OF-PNP-2026-084" sería un expediente
+        inventado sobre un hecho verdadero, que es la peor de las dos mitades.
+
+        Lo que sí es cierto de un aporte recién llegado: está recibido, sin
+        asignar y sin derivar. Eso es lo que se escribe, y el analista lo llena
+        desde el panel.
+      */
+      const enriched = initialPoints.map((p, idx) => {
+        if (p.origen === 'real') {
+          return {
+            ...p,
+            canal: 'App Cupo Cero (aporte anónimo)',
+            riesgo: null,
+            estado: p.estado || 'Recibida',
+            responsable: null,
+            derivacionEntity: null,
+            derivacionCode: null,
+            derivacionState: 'No derivada',
+            trazabilidadNotas: []
+          };
+        }
+
+        return {
+          ...p,
+          id: p.id.replace('EXP', 'DEN'),
+          fecha: p.fecha || '2026-08-01',
+          lugar: p.lugar || `${selectedDistrict} - Sector ${(idx % 5) + 1}`,
+          canal: 'App Cupo Cero (Cifrado)',
+          riesgo: idx % 4 === 0 ? 'critico' : (idx % 3 === 0 ? 'Alto' : (idx % 2 === 0 ? 'Medio' : 'Bajo')),
+          estado: p.estado || (idx % 3 === 0 ? 'Pendiente de validación' : (idx % 3 === 1 ? 'Derivado PNP' : 'Resuelto')),
+          responsable: idx % 2 === 0 ? 'Analista M. Gómez' : null,
+          derivacionEntity: idx % 3 === 1 ? 'Comisaría PNP Sectorial' : null,
+          derivacionCode: idx % 3 === 1 ? `OF-PNP-2026-08${idx}` : null,
+          derivacionState: idx % 3 === 1 ? 'Enviada' : 'No derivada',
+          trazabilidadNotas: []
+        };
+      });
       setComplaintsState(enriched);
     }
   }, [initialPoints, selectedDistrict]);
@@ -202,6 +235,7 @@ export function ReportsPage() {
             Consulta, seguimiento y trazabilidad de las denuncias de extorsión recibidas en el distrito.
           </p>
         </div>
+        <DataOriginBanner connection={connection} />
       </div>
 
       {/* 2. Tarjetas de Resumen (7 Indicadores Compactos) */}
@@ -238,14 +272,20 @@ export function ReportsPage() {
             <div key={c.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-3">
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-xs text-[#0a113a]">{c.id}</span>
+                  <span className="font-mono font-bold text-xs text-[#0a113a] flex items-center gap-2">
+                    {c.id}
+                    <OrigenChip origen={c.origen} />
+                  </span>
                   <Badge variant={c.estado === 'Resuelto' ? 'success' : 'warning'}>{c.estado}</Badge>
                 </div>
                 <h3 className="font-extrabold text-sm text-slate-800">
                   {MODALIDADES[c.modalidad] || c.modalidad} — {c.lugar}
                 </h3>
+                {/* El rubro del negocio no viaja en el aporte anónimo. Estaba
+                    escrito fijo como "Bodegas / Comercio", lo que en un caso
+                    real era una afirmación sin respaldo. */}
                 <p className="text-xs text-slate-500">
-                  Recibido: {c.fecha} • Rubro: Bodegas / Comercio
+                  Recibido: {c.fecha} • Rubro: {c.negocio || 'no informado'}
                 </p>
                 <div className="flex items-center justify-between text-xs pt-1">
                   <span className="text-slate-500">Responsable:</span>
@@ -289,14 +329,28 @@ export function ReportsPage() {
             <tbody className="divide-y divide-slate-100">
               {filteredComplaints.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="p-4 font-mono font-bold text-[#0a113a]">{c.id}</td>
+                  <td className="p-4 font-mono font-bold text-[#0a113a]">
+                    <div className="flex items-center gap-2">
+                      {c.id}
+                      <OrigenChip origen={c.origen} />
+                    </div>
+                  </td>
                   <td className="p-4 font-medium">{c.fecha}</td>
                   <td className="p-4">{MODALIDADES[c.modalidad] || c.modalidad}</td>
                   <td className="p-4 font-semibold text-slate-800">{c.lugar}</td>
                   <td className="p-4 uppercase font-bold text-[10px]">
-                    <span className={`px-2 py-0.5 rounded ${c.riesgo?.toLowerCase() === 'critico' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
-                      {c.riesgo}
-                    </span>
+                    {/* Un aporte anónimo no trae riesgo: son seis campos y
+                        ninguno lo evalúa. Lo evalúa el analista, y hasta que lo
+                        haga la celda lo dice en vez de rellenarse sola. */}
+                    {c.riesgo ? (
+                      <span className={`px-2 py-0.5 rounded ${c.riesgo?.toLowerCase() === 'critico' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}`}>
+                        {c.riesgo}
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-500 normal-case font-semibold">
+                        Sin evaluar
+                      </span>
+                    )}
                   </td>
                   <td className="p-4">
                     <Badge variant={c.estado === 'Resuelto' ? 'success' : 'warning'}>{c.estado}</Badge>

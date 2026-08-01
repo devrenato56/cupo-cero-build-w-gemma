@@ -27,6 +27,10 @@ class PantallaInicio extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Portada de marca. El logotipo se reconoce antes que el texto,
+              // y esta pantalla la abre alguien que acaba de recibir una
+              // amenaza: lo primero que tiene que ver es dónde está.
+              const _Portada(),
               const SizedBox(height: Espacio.bloque),
 
               // Accion unica y dominante. El icono grande existe porque para
@@ -53,9 +57,10 @@ class PantallaInicio extends StatelessWidget {
               const Divider(),
               const SizedBox(height: Espacio.bloque),
 
-              // Historial de casos guardados en el dispositivo (RF-18).
+              // Historial de casos guardados en el dispositivo (RF-18), con
+              // archivados y papelera.
               BotonSecundario(
-                texto: 'Ver mis reportes guardados',
+                texto: 'Mis reportes',
                 icono: Icons.folder_outlined,
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -97,6 +102,51 @@ class PantallaInicio extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Portada de marca: el logotipo sobre el degradado de sus propios azules.
+///
+/// El degradado va de [Paleta.primario] a [Paleta.acento], que son los dos
+/// tonos que ya conviven dentro del escudo. No se introduce ningún color nuevo:
+/// la pantalla es una ampliación del logo, no una decoración aparte.
+class _Portada extends StatelessWidget {
+  const _Portada();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Espacio.tarjeta,
+        vertical: Espacio.bloque,
+      ),
+      decoration: const BoxDecoration(
+        borderRadius: radioTarjeta,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Paleta.primario, Paleta.acento],
+        ),
+      ),
+      child: Column(
+        children: [
+          // Sobre el degradado azul el logotipo con letras perdería contraste,
+          // así que aquí va el escudo y el nombre se escribe en blanco.
+          const EscudoCupoCero(alto: 88),
+          const SizedBox(height: Espacio.canal),
+          Text(
+            'Cupo Cero',
+            style: Tipo.titulo.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: Espacio.base),
+          Text(
+            'Convierte el mensaje que recibiste en una denuncia formal.',
+            textAlign: TextAlign.center,
+            style: Tipo.cuerpo.copyWith(color: Colors.white),
+          ),
+        ],
       ),
     );
   }

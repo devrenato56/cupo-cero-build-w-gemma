@@ -9,6 +9,7 @@ import 'package:cupo_cero/denuncia/evidencia.dart';
 import 'package:cupo_cero/gemma/resultado_analisis.dart';
 import 'package:cupo_cero/reportes/reporte.dart';
 import 'package:cupo_cero/reportes/repositorio_reportes.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Reporte _reporteDePrueba() => Reporte(
@@ -128,6 +129,165 @@ void main() {
       final b = nuevoIdReporte();
 
       expect(a, isNot(b));
+    });
+  });
+
+  // ---------------------------------------------------------------------
+  // Trazabilidad: archivado, papelera y deshacer.
+  //
+  // Lo que se protege aquí es que ninguna de estas operaciones destruya
+  // evidencia por accidente. Un caso guardado documenta un delito que la
+  // víctima puede no haber denunciado todavía: archivar y mandar a la papelera
+  // tienen que ser reversibles, y el único borrado real tiene que costar un
+  // gesto explícito.
+  // ---------------------------------------------------------------------
+  group('Historial de eventos', () {
+    test('deshacer una accion agrega un evento, no borra el anterior', () {
+      final r = _reporteDePrueba()
+          .con(TipoEvento.creado)
+          .con(TipoEvento.guardado)
+          .con(TipoEvento.guardadoDeshecho);
+
+      expect(r.eventos.map((e) => e.tipo), [
+        TipoEvento.creado,
+        TipoEvento.guardado,
+        TipoEvento.guardadoDeshecho,
+      ]);
+    });
+
+    test('el historial sobrevive al guardado en disco', () {
+      final original = _reporteDePrueba().con(TipoEvento.creado);
+      final recuperado = Reporte.desdeJson(original.toJson());
+
+      expect(recuperado.eventos, hasLength(1));
+      expect(recuperado.eventos.single.tipo, TipoEvento.creado);
+      expect(
+        recuperado.eventos.single.cuando,
+        original.eventos.single.cuando,
+      );
+    });
+
+    test('un evento ilegible se omite sin tumbar el resto del historial', () {
+      // Una version futura podria agregar tipos de evento. Un telefono con la
+      // version vieja tiene que seguir abriendo sus casos.
+      final json = _reporteDePrueba().con(TipoEvento.guardado).toJson();
+      (json['eventos'] as List).insert(0, {'tipo': 'inventado', 'cuando': 'x'});
+
+      expect(Reporte.desdeJson(json).eventos.map((e) => e.tipo),
+          [TipoEvento.guardado]);
+    });
+
+    test('un reporte de una version anterior se lee como activo y sin eventos',
+        () {
+      final json = _reporteDePrueba().toJson()
+        ..remove('estado_archivo')
+        ..remove('eventos');
+
+      final r = Reporte.desdeJson(json);
+
+      expect(r.estadoArchivo, EstadoArchivo.activo);
+      expect(r.eventos, isEmpty);
+    });
+  });
+
+  group('Repositorio: bandejas y deshacer', () {
+    late RepositorioReportes repositorio;
+
+    setUp(() {
+      FlutterSecureStorage.setMockInitialValues({});
+      repositorio = RepositorioReportes();
+    });
+
+    test('guardar deja constancia de la creacion y del guardado', () async {
+      final guardado = await repositorio.registrarGuardado(_reporteDePrueba());
+
+      expect(guardado.eventos.map((e) => e.tipo),
+          [TipoEvento.creado, TipoEvento.guardado]);
+      expect(await repositorio.buscar('abc123'), isNotNull);
+    });
+
+    test('deshacer el guardado borra el caso', () async {
+      await repositorio.registrarGuardado(_reporteDePrueba());
+      await repositorio.deshacerGuardado('abc123');
+
+      expect(await repositorio.buscar('abc123'), isNull);
+    });
+
+    test('no se puede deshacer el guardado de un caso ya denunciado', () async {
+      // Borrarlo entero dejaria a la persona sin registro de algo que si
+      // ocurrio. A partir de ahi lo que corresponde es archivar o papelera.
+      await repositorio.marcarDenunciado(_reporteDePrueba());
+      await repositorio.deshacerGuardado('abc123');
+
+      expect(await repositorio.buscar('abc123'), isNotNull);
+    });
+
+    test('deshacer la denuncia quita la marca pero conserva el caso', () async {
+      await repositorio.marcarDenunciado(_reporteDePrueba());
+      final tras = await repositorio.deshacerDenuncia('abc123');
+
+      expect(tras, isNotNull);
+      expect(tras!.denunciado, isFalse);
+      expect(tras.eventos.map((e) => e.tipo), contains(TipoEvento.denunciado));
+      expect(
+        tras.eventos.map((e) => e.tipo),
+        contains(TipoEvento.denunciaDeshecha),
+      );
+    });
+
+    test('archivar no borra: el caso cambia de bandeja', () async {
+      await repositorio.registrarGuardado(_reporteDePrueba());
+      await repositorio.mover('abc123', EstadoArchivo.archivado);
+
+      expect(await repositorio.listar(estado: EstadoArchivo.activo), isEmpty);
+      expect(
+        await repositorio.listar(estado: EstadoArchivo.archivado),
+        hasLength(1),
+      );
+    });
+
+    test('sacar de la papelera se registra como restauracion', () async {
+      await repositorio.registrarGuardado(_reporteDePrueba());
+      await repositorio.mover('abc123', EstadoArchivo.papelera);
+      final restaurado =
+          await repositorio.mover('abc123', EstadoArchivo.activo);
+
+      expect(restaurado!.estadoArchivo, EstadoArchivo.activo);
+      expect(restaurado.eventos.last.tipo, TipoEvento.restaurado);
+    });
+
+    test('vaciar la papelera no toca los activos ni los archivados', () async {
+      for (final (id, destino) in [
+        ('activo', EstadoArchivo.activo),
+        ('archivado', EstadoArchivo.archivado),
+        ('basura', EstadoArchivo.papelera),
+      ]) {
+        await repositorio.guardar(
+          Reporte(
+            id: id,
+            creadoEn: DateTime(2026, 7, 31),
+            resultado: const ResultadoAnalisis.noConcluyente(),
+            evidencia: Evidencia.deTexto(id),
+            estadoArchivo: destino,
+          ),
+        );
+      }
+
+      expect(await repositorio.vaciarPapelera(), 1);
+      expect(
+        (await repositorio.listar()).map((r) => r.id),
+        unorderedEquals(['activo', 'archivado']),
+      );
+    });
+
+    test('aportar no se puede deshacer, y por eso no existe el metodo', () async {
+      // El aporte ya llego al servidor y alla no hay identificador que permita
+      // encontrarlo de vuelta: esa es justamente la propiedad que lo vuelve
+      // anonimo. Lo que si tiene que quedar es la constancia local.
+      final aportado = await repositorio.marcarAportado(_reporteDePrueba());
+
+      expect(aportado.aportado, isTrue);
+      expect(aportado.eventos.last.tipo, TipoEvento.aportado);
     });
   });
 }

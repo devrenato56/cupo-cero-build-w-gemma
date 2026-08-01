@@ -38,6 +38,11 @@ String prompt(String rutaRelativa) {
 
   return contenido
       .substring(desde + '<!-- PROMPT:INICIO -->'.length, hasta)
+      // Git en Windows deja los .md con CRLF, mientras que las constantes de
+      // prompts.dart siempre traen LF. Sin esta linea el test fallaba en las
+      // maquinas del equipo por el final de linea, no por el contenido — y un
+      // guardian que falla siempre deja de vigilar nada, porque se ignora.
+      .replaceAll('\r\n', '\n')
       .trim();
 }
 

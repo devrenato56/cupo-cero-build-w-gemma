@@ -16,18 +16,32 @@ import 'package:flutter/material.dart';
 
 /// Paleta institucional.
 ///
+/// Los azules salen del logotipo (`assets/logo_con_letras.png`): el escudo
+/// combina un azul marino profundo con un azul brillante, y la palabra
+/// "CupoCero" usa esos mismos dos tonos. La interfaz los reutiliza en vez de
+/// inventar otros, para que la app y el logo se lean como una sola marca.
+///
 /// La decision de diseno mas importante esta en [ambar]: el prototipo eligio
 /// ambar en lugar de rojo "para no disparar panico". Es la regla no negociable
 /// #7 de AGENTS.md convertida en color. **No introducir rojos de alarma.**
 abstract final class Paleta {
-  /// Azul institucional. Acciones primarias, encabezados, marca.
-  static const primario = Color(0xFF1A237E);
+  /// Azul marino del escudo. Acciones primarias, encabezados, marca.
+  static const primario = Color(0xFF12297E);
 
   /// Azul mas oscuro, para el borde inferior de los botones presionables.
-  static const primarioProfundo = Color(0xFF000666);
+  ///
+  /// Es la cara en sombra del escudo del logotipo.
+  static const primarioProfundo = Color(0xFF0A1A5C);
+
+  /// Azul brillante del logo (la "Cero" y la mitad iluminada del escudo).
+  ///
+  /// Se reserva para acentos: el trazo de marca de la barra superior, los
+  /// degradados de la portada y los iconos de estado positivo. **Nunca para el
+  /// boton primario**, que debe seguir siendo un bloque solido de [primario].
+  static const acento = Color(0xFF0B63E8);
 
   /// Azul palido, para fondos de apoyo.
-  static const primarioSuave = Color(0xFFE0E0FF);
+  static const primarioSuave = Color(0xFFE1EAFB);
 
   /// Reservado para avisos que piden atencion. Nunca para errores fatales.
   static const ambar = Color(0xFFFFB300);

@@ -45,8 +45,23 @@ export function PatternCard({ pattern, onSelect, onGoToMap, onCreateAlert, onGen
             <span className="text-sm font-extrabold text-[#0a113a]">{pattern.denunciasVinculadas} vinculadas</span>
           </div>
           <div>
-            <span className="text-[10px] text-slate-400 font-semibold uppercase block">Confianza</span>
-            <span className="text-sm font-extrabold text-emerald-600">{pattern.confianza}%</span>
+            {/* Un patrón real no tiene "confianza": es una coincidencia exacta
+                de hash, contada por el servidor. El porcentaje solo existe en
+                los casos de demostración. Ahí donde no lo hay se muestra lo que
+                sí es cierto —en cuántos distritos opera— en vez de un número. */}
+            {typeof pattern.confianza === 'number' ? (
+              <>
+                <span className="text-[10px] text-slate-400 font-semibold uppercase block">Confianza</span>
+                <span className="text-sm font-extrabold text-emerald-600">{pattern.confianza}%</span>
+              </>
+            ) : (
+              <>
+                <span className="text-[10px] text-slate-400 font-semibold uppercase block">Distritos</span>
+                <span className="text-sm font-extrabold text-[#0a113a]">
+                  {pattern.sectores?.length || 0}
+                </span>
+              </>
+            )}
           </div>
         </div>
 

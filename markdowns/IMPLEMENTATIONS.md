@@ -723,6 +723,114 @@ CODISEC (C.2).
 
 ---
 
+### B.3 — Identidad visual, trazabilidad y canal DIRINCRI ✅
+
+**Archivos creados**
+
+| Archivo | Qué es |
+|---|---|
+| `app/assets/logo_solo.png` · `logo_con_letras.png` | El logotipo, el mismo archivo que usa el panel web |
+| [`app/lib/ui/formatos.dart`](../app/lib/ui/formatos.dart) | Fechas, cifras y nombres de clasificación, en un solo lugar |
+| [`app/lib/denuncia/canal_dirincri.dart`](../app/lib/denuncia/canal_dirincri.dart) | Abre WhatsApp con el mensaje redactado |
+| [`app/lib/pantallas/detalle_reporte.dart`](../app/lib/pantallas/detalle_reporte.dart) | Ficha de un caso guardado |
+
+**Dependencia nueva:** `url_launcher ^6.3.1`.
+
+#### La interfaz se alineó al logotipo
+
+`Paleta.primario` pasó de `#1A237E` a `#12297E` —el azul marino del escudo— y se
+agregó `Paleta.acento` (`#0B63E8`), el azul brillante de la palabra "Cero". El
+acento se reserva para el filamento de la barra superior, el degradado de la
+portada y el punto activo del historial: **nunca para el botón primario**, que
+sigue siendo un bloque sólido, porque el contraste de un solo botón dominante es
+lo que sostiene RNF-08.
+
+El `Icons.shield` genérico de la barra superior se reemplazó por el archivo real
+de marca. La app y el panel ahora se ven como el mismo producto porque cargan el
+mismo PNG, no porque alguien eligió un icono parecido.
+
+> 📌 **Pendiente declarado:** el icono de lanzador de Android sigue siendo el de
+> Flutter por defecto (`@mipmap/ic_launcher`). Reemplazarlo pide generar el PNG
+> en cinco densidades, y en esta máquina no hay ninguna librería de imágenes
+> instalada para redimensionar.
+
+#### Guardar dejó de ser irreversible, y borrar dejó de ser fácil
+
+El historial tenía un icono de papelera en cada fila que borraba de verdad tras
+un diálogo. Un reporte guardado es evidencia de un delito que la víctima puede
+no haber denunciado: un toque accidental no debería poder destruirla.
+
+Ahora hay tres bandejas y un evento por cada cosa que le pasa a un caso:
+
+| Gesto | Qué hace | Reversible |
+|---|---|---|
+| Deshacer el guardado | Borra el caso recién guardado | — (es el deshacer) |
+| Archivar | Lo saca de la vista principal | Sí |
+| Enviar a la papelera | Lo aparta sin borrarlo | Sí |
+| Borrar para siempre | Borra de verdad | No, y solo desde la papelera |
+
+**Deshacer agrega un evento, nunca borra el anterior.** El historial de la ficha
+muestra la secuencia completa, incluidos los arrepentimientos, porque de eso se
+trata la trazabilidad.
+
+**Tres decisiones que valen el porqué:**
+
+1. **"Deshacer el guardado" desaparece si el caso ya se denunció o se aportó.**
+   Borrarlo entero dejaría a la persona sin registro de algo que sí ocurrió. A
+   partir de ahí lo que se ofrece es archivar o papelera.
+2. **Deshacer la denuncia no borra el PDF descargado, y el diálogo lo dice.** Ese
+   archivo salió de la app; afirmar que se recupera sería mentir.
+3. **No existe "deshacer el aporte".** El aporte ya llegó al servidor y allá no
+   hay identificador que permita encontrarlo de vuelta —esa es exactamente la
+   propiedad que lo vuelve anónimo—. Un deshacer que no puede cumplirse sería una
+   promesa falsa justo donde más importa la confianza.
+
+#### El canal de WhatsApp a la DIRINCRI
+
+Tras generar el PDF aparece un botón que abre WhatsApp con el mensaje escrito y
+el número puesto. **La app no envía nada**: quien toca "Enviar" es la persona,
+desde su cuenta. El texto precargado es genérico a propósito —sin monto, sin
+número del extorsionador, sin fecha—, porque un mensaje precargado con datos del
+caso sacaría información del teléfono sin una confirmación específica para eso.
+El PDF lo adjunta la persona si quiere, con el archivo que ya descargó.
+
+> ⚠️ **La DIRINCRI no tiene hoy un canal de WhatsApp.** Lo que se implementó es
+> la vía técnica para que exista. Mientras tanto el número es de pruebas
+> (`958377113`, del equipo) y **la pantalla lo declara con un aviso permanente**.
+> Presentarlo como la línea oficial de la policía sería información falsa, y peor
+> aún, alguien podría mandar su denuncia a un destinatario que no la va a
+> atender. El número se cambia al compilar, sin tocar código, y el aviso
+> desaparece solo:
+>
+> ```
+> flutter build apk --release --dart-define=DIRINCRI_WHATSAPP=51...
+> ```
+
+`url_launcher` **no agrega ningún permiso**; sí necesita un `<queries>` en el
+manifest, porque desde Android 11 una app no puede ni preguntar si otra existe.
+Verificado sobre el APK: las únicas `uses-permission` siguen siendo INTERNET y
+las cuatro que ya traía el stack de LiteRT-LM, y `allowBackup` sigue en falso.
+
+#### La ficha del caso
+
+Entrar a un reporte del historial era un callejón sin salida. Ahora la ficha
+ofrece las dos acciones completas sobre el caso ya guardado —generar el PDF y
+enviar el aporte— sin volver a analizar nada. Un caso guardado "por si acaso" en
+marzo puede necesitar su denuncia en mayo, y quien no aportó en su momento puede
+querer hacerlo cuando se entera de que a un vecino le pasó lo mismo.
+
+**Verificación:** `flutter analyze` limpio · **85/85 tests** (13 nuevos de
+bandejas, deshacer y compatibilidad con reportes de la versión anterior) ·
+`flutter build apk --release` → 144,8 MB, con los assets y el número dentro.
+
+> 🔧 **Arreglo colateral:** `prompts_sincronizados_test.dart` fallaba en Windows
+> desde antes de este cambio. Git deja los `.md` con CRLF y las constantes de
+> `prompts.dart` usan LF, así que la comparación fallaba por el final de línea y
+> no por el contenido. Un guardián que falla siempre deja de vigilar, porque se
+> ignora. Se normaliza el CRLF antes de comparar.
+
+---
+
 ## Carril C — Backend y Panel · Responsable: Renato
 
 ### C.1 — Canal de aporte anónimo ✅
@@ -873,5 +981,125 @@ RF-32, RNF-04, RNF-05, RNF-06, RNF-18, RNF-19, RNF-22.
 **Pendiente:** autenticación real en el panel, límite de tasa con contador
 compartido, filtros por fecha y modalidad (RF-25), exportación (RF-29, RF-30) y
 alertas de modalidades emergentes (RF-27).
+
+---
+
+### C.3 — Los aportes reales entran al panel nuevo ✅
+
+**Archivos creados**
+
+| Archivo | Qué es |
+|---|---|
+| [`panel/src/services/apiAdapter.js`](../panel/src/services/apiAdapter.js) | Traduce las respuestas de Cloud Run a la estructura del frontend |
+| [`panel/src/components/common/DataOriginBanner.jsx`](../panel/src/components/common/DataOriginBanner.jsx) | Declara cuántos datos son reales, sintéticos y ocultos |
+| [`panel/src/components/common/OrigenChip.jsx`](../panel/src/components/common/OrigenChip.jsx) | Marca "Real" o "Demo" en cada fila |
+
+**Modificados:** `backend/main.py` (ruta `/reportes`), `reportsService.js`,
+`useMapReports.js`, `ReportsPage`, `HeatmapPage`, `ComplaintDetailModal`,
+`PatternCard`, `PatternDetailModal`, `PatternInformeModal`, `AlertCard`,
+`AlertDetailModal`.
+
+#### El problema: el panel nuevo no veía los aportes
+
+El panel se rehízo en React sobre `demoData.js`, y esa forma —puntos con
+`lat`/`lng`, patrones con `denunciasVinculadas`— es la base del frontend. El
+`reportsService` pedía `/mapa`, `/metricas` y `/patrones` y usaba la respuesta
+**cruda**, que no tiene esa forma. Resultado: las pantallas de denuncias y de
+alertas quedaban vacías aunque hubiera aportes reales en Firestore. Los seis
+campos que salían de un teléfono llegaban a la nube y ahí se quedaban.
+
+Segundo problema: era todo o nada. Con dos aportes reales el panel mostraba dos
+aportes reales y nada más. En una demostración en vivo, el aporte que se acaba de
+enviar desde el celular **reemplazaba** el tablero en vez de sumarse a él.
+
+#### La solución: un adaptador, y mezcla en vez de reemplazo
+
+`apiAdapter.js` convierte cada respuesta a la estructura del frontend, y
+`reportsService` mezcla: primero lo real, después lo sintético, cada objeto
+marcado con su `origen`. El aporte recién enviado aparece arriba de la lista y se
+puede señalar con el dedo, y el tablero conserva cuerpo suficiente para que se
+entienda para qué sirve.
+
+#### La regla que gobierna el adaptador
+
+**Un campo que el aporte no trae se devuelve `null`, nunca un valor plausible.**
+
+Un aporte anónimo son seis campos. No trae el rubro del negocio, ni el monto
+exacto, ni un alias, ni un nivel de confianza. `demoData.js` sí los tiene porque
+los inventa a propósito y está declarado como sintético. Rellenar esos huecos en
+el adaptador convertiría al panel en una fuente de información falsa **sobre
+hechos reales**, que es la peor de las dos mitades.
+
+Eso obligó a revisar las pantallas, que asumían que los campos siempre venían.
+Lo que se encontró, y ya estaba fallando también para los datos sintéticos:
+
+| Dónde | Decía | Ahora |
+|---|---|---|
+| Detalle de denuncia | `*** *** 4821`, cuenta `YAPE **** 7392` y alias "El Ingeniero", escritos fijos | "No se entrega al navegador" / "No forma parte del aporte" |
+| Detalle de denuncia | Tres hitos de trazabilidad con horas fijas (09:42, 10:15, 11:30) y vinculación a `PTR-00892` | Un solo hito, el que sí ocurrió, más las notas del analista |
+| Detalle de denuncia | "Rubro Afectado: Bodegas / Comercio Local" | El rubro que venga, o "No informado" |
+| Tabla de denuncias | Riesgo por defecto "Alto" | "Sin evaluar" hasta que un analista lo evalúe |
+| Mapa | "Monto Promedio Exigido: S/ 1 200" | "Rango de monto más frecuente" |
+| Mapa | 147 reportes, +12 %, "frente a 131 la semana anterior", por defecto | Las cifras del servidor, o `—` |
+| Patrones | "Confianza 85 %" por defecto | "Coincidencia exacta de hash" |
+
+El caso del **monto promedio** es el más claro: no se puede calcular, porque el
+monto exacto nunca sale del teléfono (RNF-06). Un promedio derivado de rangos
+sería una cifra inventada con apariencia de estadística, y esa cifra terminaría
+citada en un informe municipal.
+
+#### La ubicación es el distrito, y se dice
+
+El aporte trae el nombre del distrito y nada más: la app no consulta el GPS
+(RNF-04). Para dibujarlo se usa el centroide, con la tabla pública que ya vivía
+en el navegador. Todos los aportes reales de un distrito caen **exactamente en el
+mismo punto**, y eso es correcto: es literalmente toda la precisión que existe.
+Se descartó repartirlos con una dispersión aleatoria "para que se vea mejor" —
+eso sería inventar ubicaciones. Van marcados con `ubicacionReferencial` y la
+interfaz lo explica.
+
+#### La ruta `/reportes` y una regla que cambió
+
+Hasta ahora el backend no devolvía reportes individuales, y había un test que
+exigía que `/reportes` **no existiera**. La bandeja de denuncias del panel
+necesita una fila por caso para poder derivarla y asignarle un responsable, así
+que la ruta se creó. El cambio se documentó en vez de hacerse en silencio:
+
+- **El umbral se aplica igual.** Solo salen aportes de sectores que ya superan
+  k=3. Un distrito con dos reportes no entrega sus dos filas, ni siquiera
+  pidiéndolo con `?sector=`.
+- **Los hashes no viajan al navegador.** SHA-256 sobre un número de nueve dígitos
+  se recorre por fuerza bruta en minutos: un hash entregado al cliente es un
+  número de teléfono entregado al cliente. La agrupación por número recurrente se
+  sigue haciendo en el servidor, que solo publica doce caracteres enmascarados.
+- **`recibido_en` tampoco viaja.** La hora exacta de llegada, cruzada con el
+  sector, acerca demasiado a un caso concreto.
+
+El test que exigía el 404 se reemplazó por otro que verifica lo que de verdad
+importa: que `hash_numero`, `hash_cuenta` y `recibido_en` no aparezcan **ni
+siquiera en el cuerpo** de la respuesta.
+
+#### Alertas derivadas, sin motor inventado
+
+El backend no tiene detección de anomalías y no se le fabricó una. Lo que sí se
+puede afirmar sin inventar nada es que un mismo número operando en varios
+distritos es material para derivar al Ministerio Público — y es la información
+que una municipalidad no puede obtener por su cuenta. Se emite una alerta por
+cada patrón que cruza distritos, con las cifras que la sustentan a la vista y
+`confianza: null`. Si ningún patrón cruza distritos, no hay alertas reales, y eso
+es un resultado, no un error.
+
+#### Lo sintético va declarado en pantalla
+
+Cada fila lleva un chip "Real" o "Demo", y la cabecera muestra tres cifras
+separadas: aportes reales, casos sintéticos y **aportes ocultos por k-anonimato**.
+El tercero importa: sin él, un comité podría leer un distrito vacío como "aquí no
+pasa nada", cuando lo que el sistema está diciendo es "todavía no puedo mostrarlo
+sin arriesgar a quien lo reportó".
+
+**Verificación:** `pytest` → **88/88** (11 nuevos sobre el umbral en la ruta
+nueva) · `npm run build` → compila.
+
+**Requerimientos:** RF-22, RF-24, RF-26, RF-28, RF-31, RNF-04, RNF-05, RNF-06.
 
 ---

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargar Cupo Cero — App Android</title>
+<link rel="icon" type="image/png" href="/logo_solo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Mismo sistema de diseno que la app y el panel: los azules salen del
+     logotipo y el ambar sustituye al rojo, para no usar estetica de alarma. */
+  :root {
+    --primario: #12297E;
+    --acento: #0B63E8;
+    --fondo: #F9F9F9;
+    --superficie: #FFFFFF;
+    --superficie-baja: #F3F3F3;
+    --texto: #1A1C1C;
+    --texto-suave: #454652;
+    --borde: #C6C5D4;
+    --ambar: #FFB300;
+    --ambar-suave: #FFF4DE;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .marca {
+    background: linear-gradient(135deg, var(--primario), var(--acento));
+    padding: 40px 24px 48px;
+    text-align: center;
+  }
+  .marca img { height: 76px; max-width: 100%; }
+  .marca h1 {
+    color: #fff;
+    font-size: 26px;
+    font-weight: 800;
+    margin: 20px 0 6px;
+  }
+  .marca p {
+    color: #E1EAFB;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  main {
+    max-width: 720px;
+    margin: -28px auto 64px;
+    padding: 0 20px;
+  }
+
+  .tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: var(--primario);
+  }
+
+  .estado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    font-size: 16px;
+  }
+
+  .punto {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--acento);
+    flex: 0 0 auto;
+    animation: latido 1.4s ease-in-out infinite;
+  }
+  @keyframes latido {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .25; }
+  }
+  /* Respeta a quien pidio menos movimiento en su sistema. */
+  @media (prefers-reduced-motion: reduce) {
+    .punto { animation: none; }
+  }
+
+  .boton {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--primario);
+    border: none;
+    border-bottom: 4px solid #0A1A5C;
+    border-radius: 8px;
+    color: #fff;
+    font: 600 18px Inter, sans-serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .boton:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+  .boton-alt {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 12px 18px;
+    border: 2px solid var(--primario);
+    border-radius: 8px;
+    color: var(--primario);
+    font: 600 16px Inter, sans-serif;
+    text-decoration: none;
+  }
+
+  .aviso {
+    background: var(--ambar-suave);
+    border: 1px solid var(--ambar);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 16px 0 0;
+  }
+  .aviso strong { display: block; margin-bottom: 4px; }
+
+  .datos {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .datos th, .datos td {
+    text-align: left;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--superficie-baja);
+    vertical-align: top;
+  }
+  .datos th {
+    color: var(--texto-suave);
+    font-weight: 500;
+    width: 40%;
+  }
+  .datos td { font-weight: 600; }
+
+  code, .mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 13px;
+    word-break: break-all;
+  }
+
+  pre {
+    background: #0E1633;
+    color: #E6ECFF;
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 12px 0 0;
+  }
+  pre code { font-size: 13px; word-break: normal; }
+
+  ol { padding-left: 22px; margin: 8px 0 0; }
+  ol li { margin-bottom: 14px; }
+
+  .pie {
+    text-align: center;
+    color: var(--texto-suave);
+    font-size: 14px;
+    padding: 0 20px 48px;
+  }
+  .pie a { color: var(--primario); }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #12141C;
+      --superficie: #1B1E2A;
+      --superficie-baja: #252938;
+      --texto: #F2F3F7;
+      --texto-suave: #B4B8C6;
+      --borde: #343849;
+      --ambar-suave: #3A2E12;
+    }
+    h2 { color: #8FB4F5; }
+    .boton { background: var(--acento); border-bottom-color: #0A1A5C; }
+    .boton-alt { color: #8FB4F5; border-color: #8FB4F5; }
+    .pie a { color: #8FB4F5; }
+  }
+</style>
+</head>
+<body>
+
+<header class="marca">
+  <img src="/logo_con_letras.png" alt="Cupo Cero">
+  <h1>Aplicación Android</h1>
+  <p>Convierte un mensaje extorsivo en una denuncia formal, sin conexión.</p>
+</header>
+
+<main>
+
+  <section class="tarjeta">
+    <h2>Tu descarga</h2>
+    <div class="estado">
+      <span class="punto" aria-hidden="true"></span>
+      <span id="estado">La descarga comenzará en un momento…</span>
+    </div>
+
+    <a class="boton" id="descargar" href="/cupo-cero.apk" download>
+      Descargar el APK (145 MB)
+    </a>
+
+    <div class="aviso">
+      <strong>La app no funciona sola: falta el modelo.</strong>
+      El APK no incluye a Gemma. El archivo del modelo pesa 2,4 GB y se copia al
+      teléfono por separado — sin él, la app instala y abre, pero al analizar un
+      mensaje dará error. Las instrucciones están más abajo.
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Instalación completa</h2>
+    <ol>
+      <li>
+        <strong>Instala el APK.</strong> Android pedirá permitir la instalación
+        desde esta fuente, porque no viene de Play Store.
+      </li>
+      <li>
+        <strong>Consigue el modelo</strong>
+        <code>gemma-4-E2B-it.litertlm</code> (2,4 GB) desde
+        <a href="https://huggingface.co/litert-community" target="_blank" rel="noopener">litert-community</a>.
+      </li>
+      <li>
+        <strong>Cópialo al teléfono</strong> con el cable y depuración USB activa:
+        <pre><code>adb shell mkdir -p /data/local/tmp/gemma
+adb push gemma-4-E2B-it.litertlm /data/local/tmp/gemma/</code></pre>
+      </li>
+      <li>
+        <strong>Abre la app.</strong> La primera carga del modelo tarda entre 20 s
+        y 2 min según el equipo; las siguientes son casi inmediatas porque el
+        motor reutiliza sus cachés.
+      </li>
+    </ol>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Antes de probar, dos cosas honestas</h2>
+
+    <p style="margin-top:0">
+      <strong>El análisis es lento, y no está colgado.</strong> Gemma corre
+      dentro del teléfono, no en un servidor. En gama media medimos
+      <strong>~120 s con texto y ~200 s con imagen</strong>. La pantalla de espera
+      muestra un cronómetro para que se note que avanza. Esa lentitud es el precio
+      de que el mensaje no salga del dispositivo.
+    </p>
+
+    <p>
+      <strong>El botón de WhatsApp usa un número de pruebas.</strong> La DIRINCRI
+      no tiene hoy un canal de WhatsApp; esta build implementa la vía técnica para
+      que exista y apunta a un número del equipo mientras se coordina la línea
+      oficial. La propia app lo declara en pantalla.
+    </p>
+
+    <p style="margin-bottom:0">
+      <strong>El aporte al mapa es opcional y explícito.</strong> Nada se envía sin
+      que lo confirmes viendo los seis datos exactos que saldrían. Ni el mensaje,
+      ni la captura, ni tu nombre, ni tu ubicación exacta están entre ellos.
+    </p>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Detalles del archivo</h2>
+    <table class="datos">
+      <tr><th>Archivo</th><td>cupo-cero.apk</td></tr>
+      <tr><th>Tamaño</th><td>151 820 360 bytes (145 MB)</td></tr>
+      <tr><th>Android mínimo</th><td>7.0 (API 24)</td></tr>
+      <tr><th>Arquitectura</th><td>arm64-v8a</td></tr>
+      <tr>
+        <th>SHA-256</th>
+        <td class="mono">e8f1eae6105b29920801f2bd7a589c6ce8c05f926b943f31c5df0bc14e55939b</td>
+      </tr>
+    </table>
+    <p style="font-size:14px;color:var(--texto-suave);margin-bottom:0">
+      Verifica la huella antes de instalar con
+      <code>certutil -hashfile cupo-cero.apk SHA256</code> en Windows o
+      <code>sha256sum cupo-cero.apk</code> en Linux y macOS.
+    </p>
+    <a class="boton-alt" href="/cupo-cero.apk" download>Descargar otra vez</a>
+  </section>
+
+</main>
+
+<p class="pie">
+  Cupo Cero · Hackathon Build with Gemma · GDG Lima<br>
+  <a href="/">Ir al panel CODISEC</a>
+</p>
+
+<script>
+  // La descarga arranca sola, con un respiro para que se alcance a leer el aviso
+  // del modelo. Se usa un iframe oculto en vez de cambiar location: el APK se
+  // sirve con Content-Disposition: attachment, asi que el navegador lo descarga
+  // sin sacar a nadie de esta pagina ni dejarla en blanco.
+  (function () {
+    var estado = document.getElementById('estado');
+    var boton = document.getElementById('descargar');
+    var lanzada = false;
+
+    function descargar() {
+      if (lanzada) return;
+      lanzada = true;
+
+      var marco = document.createElement('iframe');
+      marco.style.display = 'none';
+      marco.src = '/cupo-cero.apk';
+      document.body.appendChild(marco);
+
+      estado.textContent = 'Descarga iniciada. Si no ocurrió nada, usa el botón.';
+      document.querySelector('.punto').style.animation = 'none';
+    }
+
+    boton.addEventListener('click', function () {
+      // El clic descarga por su cuenta; esto solo evita disparar la automatica
+      // encima y terminar con el archivo dos veces.
+      lanzada = true;
+      estado.textContent = 'Descarga iniciada.';
+    });
+
+    setTimeout(descargar, 1200);
+  })();
+</script>
+
+</body>
+</html>

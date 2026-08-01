@@ -42,6 +42,9 @@ dependencies:
   crypto: ^3.0.7
   flutter_secure_storage: ^10.3.1
   http: ^1.6.0
+  # Abre WhatsApp con el mensaje ya redactado hacia la DIRINCRI. Solo lanza un
+  # intent del sistema: no hace peticiones de red por su cuenta.
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
@@ -65,10 +68,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  # El logotipo de Cupo Cero. Es el mismo archivo que usa el panel web
+  # (`panel/public/`), para que la marca se vea igual en los dos productos.
+  assets:
+    - assets/logo_solo.png
+    - assets/logo_con_letras.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

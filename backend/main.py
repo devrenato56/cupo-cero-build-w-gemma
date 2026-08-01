@@ -10,15 +10,21 @@ Lo que NO hace, y es a proposito:
   sin IP almacenada y sin nada que permita agrupar dos envios de una misma
   persona.
 - No acepta nada fuera del contrato. De eso se encarga `schemas.py`.
-- No devuelve reportes individuales. Las rutas de lectura que consume el panel
-  entregan **solo agregados que ya pasaron el umbral de k-anonimato**, y el
-  filtro se aplica aca, en el servidor.
+- No entrega nada que no haya pasado el umbral de k-anonimato, y el filtro se
+  aplica **aca, en el servidor**.
 
 Ese ultimo punto importa mas de lo que parece. Si el panel leyera Firestore
 directamente, el navegador recibiria todos los reportes y el k-anonimato seria
 decorativo: bastaria abrir las herramientas de desarrollo para ver los datos
 crudos. Aplicandolo del lado del servidor, las celdas por debajo del umbral
 nunca salen de la nube.
+
+Casi todas las rutas de lectura devuelven agregados. La excepcion es
+`/reportes`, que entrega una fila por aporte porque la bandeja de denuncias del
+panel la necesita para poder derivar y asignar casos; ahi el umbral se aplica
+igual —solo salen aportes de sectores que ya lo superan— y cada fila viaja sin
+los hashes y sin la hora de recepcion. El razonamiento completo esta escrito en
+el docstring de esa ruta.
 
 El canal sigue siendo unidireccional en lo que importa: el panel nunca consulta
 al movil, y ningun dato vuelve hacia un dispositivo.
@@ -333,6 +339,85 @@ def metricas(sector: str | None = None):
         "modalidad_mas_frecuente": _mas_comun(
             [r.get("modalidad", "") for r in registros]
         ),
+    }
+
+
+@app.get("/reportes")
+def reportes(sector: str | None = None):
+    """Los aportes recibidos, uno por uno, para la bandeja de denuncias.
+
+    ## Por que esta ruta existe, y en que se diferencia de las otras
+
+    El resto del panel trabaja con agregados. Pero la bandeja de denuncias del
+    panel necesita una fila por caso: es lo que un analista revisa, deriva a la
+    PNP y le asigna un responsable. Sin esta ruta, esa pantalla solo podria
+    mostrar datos sinteticos, y los aportes reales que manda la app se quedarian
+    invisibles para la municipalidad —que es justamente para lo que se enviaron.
+
+    ## Como se sostiene el k-anonimato aqui
+
+    Solo se devuelven aportes de sectores que **ya superan el umbral**. Si un
+    distrito tiene dos reportes, sus dos filas no salen del servidor: es la
+    misma regla de `/mapa`, aplicada a la misma informacion en otra forma. Un
+    sector con 40 reportes ya publica ese total en el mapa, asi que listar sus
+    40 filas no revela nada nuevo sobre ninguna persona.
+
+    Y cada fila trae **menos** de lo que llego:
+
+    - `hash_numero` y `hash_cuenta` **no se devuelven**. El panel los necesita
+      para agrupar patrones, y eso ya lo hace `/patrones` del lado del servidor,
+      entregando solo doce caracteres enmascarados. Mandar el hash completo al
+      navegador permitiria a cualquiera con una lista de numeros peruanos
+      probarlos uno por uno hasta encontrar el que coincide: SHA-256 sobre un
+      espacio de nueve digitos se recorre en minutos.
+    - `recibido_en` tampoco viaja. La hora exacta en que llego un aporte,
+      cruzada con el sector, acerca demasiado a un caso concreto.
+
+    Queda entonces lo que el panel necesita y nada mas: sector, fecha del hecho,
+    modalidad y rango del monto.
+    """
+    registros = _leer_todo()
+
+    # Que sectores pasan el umbral. Se calcula sobre TODOS los registros, no
+    # sobre los del sector pedido, porque el umbral es una propiedad del sector.
+    por_sector = _agrupar(registros, "sector")
+    publicables = {s for s, rs in por_sector.items() if s and len(rs) >= K_ANONIMATO}
+
+    salida = []
+    ocultos = 0
+
+    for r in registros:
+        s = r.get("sector", "")
+        if s not in publicables:
+            ocultos += 1
+            continue
+        if sector and s != sector:
+            continue
+
+        salida.append(
+            {
+                "sector": s,
+                "fecha": r.get("fecha"),
+                "modalidad": r.get("modalidad"),
+                "rango_monto": r.get("rango_monto"),
+                # El panel tiene que poder decir en pantalla cuales son de
+                # demostracion. Presentar datos simulados como reales es causal
+                # de descalificacion por informacion falsa.
+                "sintetico": bool(r.get("sintetico")),
+            }
+        )
+
+    # Del mas reciente al mas antiguo, que es como se revisa una bandeja.
+    salida.sort(key=lambda r: r.get("fecha") or "", reverse=True)
+
+    return {
+        "reportes": salida,
+        "sector": sector,
+        "umbral": K_ANONIMATO,
+        # Cuantos aportes no se entregaron por no alcanzar el umbral. El panel
+        # lo dice en pantalla: es preferible declarar el hueco a que un comite
+        # crea que su distrito no tiene casos.
+        "reportes_ocultos": ocultos,
     }
 
 

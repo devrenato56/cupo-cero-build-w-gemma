@@ -5,11 +5,13 @@ import { useMunicipality } from '../context/MunicipalityContext';
 import { StatCard } from '../components/common/StatCard';
 import { LoadingState } from '../components/common/LoadingState';
 import { FileText, DollarSign, AlertTriangle, Users, X, Layers, MapPin } from 'lucide-react';
+import { DataOriginBanner } from '../components/common/DataOriginBanner';
+import { OrigenChip } from '../components/common/OrigenChip';
 import { MODALIDADES, RANGOS } from '../utils/constants';
 
 export function HeatmapPage() {
   const { selectedDistrict } = useMunicipality();
-  const { points, metrics, patterns, loading } = useMapReports();
+  const { points, metrics, patterns, loading, connection } = useMapReports();
   const [selectedEntity, setSelectedEntity] = useState(null);
 
   if (loading && !metrics) {
@@ -79,19 +81,31 @@ export function HeatmapPage() {
               <>
                 <div className="bg-[#EDF4FC] border border-[#DCE8F7] rounded-2xl p-4 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-xs text-[#0B1E52]">
-                      ID: DEN-{String(selectedEntity.data?.id || 1).padStart(5, '0')}
+                    <span className="font-extrabold text-xs text-[#0B1E52] flex items-center gap-2">
+                      ID: {selectedEntity.data?.id || '—'}
+                      <OrigenChip origen={selectedEntity.data?.origen} />
                     </span>
-                    <span className="bg-rose-100 text-rose-700 font-extrabold text-[10px] px-2 py-0.5 rounded-full">
-                      En seguimiento
+                    <span className="bg-[#EDF4FC] text-[#0B1E52] font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-[#DCE8F7]">
+                      {selectedEntity.data?.estado || 'Recibida'}
                     </span>
                   </div>
 
+                  {/* Los valores por defecto que había aquí ("Extorsión
+                      telefónica", "S/ 500 - S/ 1,500") se mostraban también
+                      cuando el dato no venía. Ahora falta se dice que falta. */}
                   <div className="flex flex-col gap-1.5 text-xs text-[#111B3A]">
-                    <div><strong>Jurisdicción:</strong> {selectedDistrict}</div>
-                    <div><strong>Modalidad:</strong> {MODALIDADES[selectedEntity.data?.modalidad] || 'Extorsión telefónica'}</div>
-                    <div><strong>Monto exigido:</strong> {RANGOS[selectedEntity.data?.rango] || 'S/ 500 - S/ 1,500'}</div>
+                    <div><strong>Jurisdicción:</strong> {selectedEntity.data?.lugar || selectedDistrict}</div>
+                    <div><strong>Modalidad:</strong> {MODALIDADES[selectedEntity.data?.modalidad] || 'No informada'}</div>
+                    <div><strong>Monto exigido:</strong> {RANGOS[selectedEntity.data?.rango] || 'No informado'}</div>
+                    <div><strong>Fecha del hecho:</strong> {selectedEntity.data?.fecha || 'No informada'}</div>
                   </div>
+
+                  {selectedEntity.data?.ubicacionReferencial && (
+                    <p className="text-[11px] text-[#52627C] font-semibold leading-relaxed">
+                      Punto referencial al centro del distrito. La app no consulta
+                      el GPS: el aporte trae el distrito, no una dirección.
+                    </p>
+                  )}
                 </div>
 
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-500 font-medium">
@@ -110,36 +124,56 @@ export function HeatmapPage() {
         ) : (
           /* VISTA GENERAL DISTRITAL */
           <>
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-[#0B1E52]">Resumen Operativo</h2>
-              <span className="text-[11px] bg-[#EDF4FC] text-[#52627C] font-semibold px-2.5 py-1 rounded-lg border border-[#DCE8F7]">
-                Actualizado hoy
-              </span>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-extrabold text-[#0B1E52]">Resumen Operativo</h2>
+                <span className="text-[11px] bg-[#EDF4FC] text-[#52627C] font-semibold px-2.5 py-1 rounded-lg border border-[#DCE8F7]">
+                  Actualizado hoy
+                </span>
+              </div>
+              <DataOriginBanner connection={connection} />
             </div>
 
-            {/* Card 1: Reportes Semana */}
+            {/* Card 1: Reportes del periodo.
+
+                Los valores por defecto que había aquí (147 reportes, +12 %,
+                "frente a 131 la semana anterior") se pintaban aunque el
+                servidor no hubiera devuelto ninguna cifra. Una cifra de relleno
+                indistinguible de una medida es lo que después se cita en un
+                informe municipal. */}
             <StatCard
-              title="Reportes (Semana)"
+              title="Reportes (últimos 30 días)"
               icon={FileText}
-              value={metrics?.reportes_periodo ?? 147}
-              badgeText={`+${metrics?.variacion_porcentual ?? 12}%`}
+              value={metrics?.reportes_periodo ?? '—'}
+              badgeText={
+                typeof metrics?.variacion_porcentual === 'number'
+                  ? `${metrics.variacion_porcentual > 0 ? '+' : ''}${metrics.variacion_porcentual}%`
+                  : null
+              }
               badgeVariant="primary"
-              subtext="Frente a 131 la semana anterior"
+              subtext={
+                typeof metrics?.variacion_porcentual === 'number'
+                  ? 'Comparado con los 30 días anteriores'
+                  : 'Sin periodo anterior con el que comparar'
+              }
             />
 
-            {/* Card 2: Monto Promedio Exigido */}
+            {/* Card 2: Rango de monto más frecuente.
+
+                Antes decía "Monto Promedio Exigido". Ese promedio no se puede
+                calcular: el monto exacto nunca sale del teléfono, solo su rango
+                (RNF-06). Lo que sí se sabe —y es lo que la tarjeta muestra
+                ahora— es cuál es el rango que más se repite. */}
             <StatCard
-              title="Monto Promedio Exigido"
+              title="Rango de monto más frecuente"
               icon={DollarSign}
-              value={`S/ ${(metrics?.monto_promedio ?? 1200).toLocaleString('es-PE')}`}
+              value={RANGOS[metrics?.rango_mas_frecuente] || '—'}
             >
-              <div className="w-full h-1.5 bg-[#EDF4FC] rounded-full overflow-hidden my-1">
-                <div className="h-full bg-[#123B7A] rounded-full w-[45%]" />
-              </div>
-              <div className="flex justify-between text-[11px] text-[#52627C] font-semibold">
-                <span>S/ {metrics?.monto_min ?? 50} (Min)</span>
-                <span>S/ {(metrics?.monto_max ?? 15000).toLocaleString('es-PE')} (Max)</span>
-              </div>
+              <p className="text-[11px] text-[#52627C] font-semibold leading-relaxed">
+                El monto exacto no se transmite: la app envía únicamente el rango,
+                porque una cifra precisa cruzada con sector y fecha podría volver
+                identificable un caso concreto.
+              </p>
             </StatCard>
 
             {/* Card 3: Sector Más Crítico */}
@@ -150,7 +184,7 @@ export function HeatmapPage() {
               </div>
 
               <h3 className="text-sm font-black text-[#0B1E52]">
-                {metrics?.sector_critico_nombre || `Zona Norte (${selectedDistrict})`}
+                {metrics?.sector_critico_nombre || 'Sin sector sobre el umbral'}
               </h3>
 
               <ul className="flex flex-col gap-1.5 mt-1">
@@ -163,6 +197,18 @@ export function HeatmapPage() {
                   </li>
                 ))}
               </ul>
+
+              {/* Un distrito bajo el umbral no es un distrito sin extorsión: es
+                  uno donde mostrar las cifras podría delatar a quien reportó. La
+                  diferencia tiene que quedar dicha, o un comité leerá el hueco
+                  como tranquilidad. */}
+              {connection?.backend && connection.datosSuficientes === false && (
+                <p className="text-[11px] text-[#52627C] font-semibold leading-relaxed mt-1">
+                  {selectedDistrict} todavía no alcanza {connection.umbral || 3} aportes,
+                  así que el servidor no entrega sus cifras. Lo que se ve arriba es
+                  de demostración.
+                </p>
+              )}
             </div>
 
             {/* Card 4: Patrones en tu Distrito */}

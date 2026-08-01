@@ -3,16 +3,27 @@
 /// Muestra fecha, tipo detectado, monto y estado de cada caso, leyendo del
 /// almacén cifrado del dispositivo. No hay versión en la nube de esta lista:
 /// existe únicamente en este teléfono.
+///
+/// ## Por qué hay tres bandejas y no un botón de borrar
+///
+/// Un caso guardado es evidencia de un delito. Un toque accidental sobre un
+/// icono de papelera no debería poder destruirla, y hasta ahora podía: la
+/// pantalla borraba de verdad tras un diálogo de confirmación.
+///
+/// Ahora hay tres bandejas —activos, archivados y papelera— y el borrado
+/// definitivo solo existe dentro de la papelera. Archivar es "ya no lo miro
+/// seguido"; la papelera es "creo que ya no lo quiero"; borrar es un tercer
+/// gesto, explícito, hecho a propósito.
 library;
 
 import 'package:flutter/material.dart';
 
-import '../gemma/resultado_analisis.dart';
 import '../reportes/reporte.dart';
 import '../reportes/repositorio_reportes.dart';
 import '../ui/componentes.dart';
+import '../ui/formatos.dart';
 import '../ui/tema.dart';
-import 'decision.dart';
+import 'detalle_reporte.dart';
 
 class PantallaMisReportes extends StatefulWidget {
   const PantallaMisReportes({super.key});
@@ -21,34 +32,47 @@ class PantallaMisReportes extends StatefulWidget {
   State<PantallaMisReportes> createState() => _PantallaMisReportesState();
 }
 
-class _PantallaMisReportesState extends State<PantallaMisReportes> {
+class _PantallaMisReportesState extends State<PantallaMisReportes>
+    with SingleTickerProviderStateMixin {
   final _repositorio = RepositorioReportes();
-  late Future<List<Reporte>> _reportes = _repositorio.listar();
+  late final _pestanias = TabController(length: 3, vsync: this);
 
-  void _recargar() => setState(() => _reportes = _repositorio.listar());
+  late Future<Map<EstadoArchivo, List<Reporte>>> _bandejas = _cargar();
+
+  Future<Map<EstadoArchivo, List<Reporte>>> _cargar() async {
+    final todos = await _repositorio.listar();
+    return {
+      for (final estado in EstadoArchivo.values)
+        estado: [for (final r in todos) if (r.estadoArchivo == estado) r],
+    };
+  }
+
+  void _recargar() => setState(() => _bandejas = _cargar());
+
+  @override
+  void dispose() {
+    _pestanias.dispose();
+    super.dispose();
+  }
 
   Future<void> _abrir(Reporte reporte) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PantallaDecision(
-          resultado: reporte.resultado,
-          evidencia: reporte.evidencia,
-          reporteExistente: reporte,
-        ),
+        builder: (_) => PantallaDetalleReporte(reporte: reporte),
       ),
     );
     _recargar();
   }
 
-  Future<void> _eliminar(Reporte reporte) async {
+  Future<void> _vaciarPapelera() async {
     final confirmado = await showDialog<bool>(
       context: context,
       builder: (dialogo) => AlertDialog(
         backgroundColor: Paleta.superficie,
-        title: const Text('¿Eliminar este reporte?', style: Tipo.subtitulo),
+        title: const Text('¿Vaciar la papelera?', style: Tipo.subtitulo),
         content: const Text(
-          'Se borrará de tu teléfono y no se podrá recuperar. Si ya generaste '
-          'la denuncia, el archivo PDF que descargaste no se toca.',
+          'Los casos que están en la papelera se borrarán de tu teléfono con '
+          'todo su historial, y no se podrán recuperar.',
           style: Tipo.cuerpo,
         ),
         actionsPadding: const EdgeInsets.all(Espacio.canal),
@@ -60,20 +84,32 @@ class _PantallaMisReportesState extends State<PantallaMisReportes> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Paleta.primario,
-              minimumSize: const Size(120, Espacio.tactil),
+              minimumSize: const Size(140, Espacio.tactil),
               shape: const RoundedRectangleBorder(borderRadius: radio),
             ),
             onPressed: () => Navigator.of(dialogo).pop(true),
-            child: const Text('Eliminar', style: Tipo.boton),
+            child: const Text('Vaciar', style: Tipo.boton),
           ),
         ],
       ),
     );
 
-    if (confirmado ?? false) {
-      await _repositorio.eliminar(reporte.id);
-      _recargar();
-    }
+    if (!(confirmado ?? false)) return;
+    final cuantos = await _repositorio.vaciarPapelera();
+    _recargar();
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Paleta.texto,
+        content: Text(
+          cuantos == 1
+              ? 'Se borró 1 caso.'
+              : 'Se borraron $cuantos casos.',
+          style: Tipo.cuerpo.copyWith(color: Colors.white),
+        ),
+      ),
+    );
   }
 
   @override
@@ -81,51 +117,97 @@ class _PantallaMisReportesState extends State<PantallaMisReportes> {
     return Scaffold(
       appBar: barraCupoCero(conVolver: true),
       body: SafeArea(
-        child: FutureBuilder<List<Reporte>>(
-          future: _reportes,
+        child: FutureBuilder<Map<EstadoArchivo, List<Reporte>>>(
+          future: _bandejas,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            final reportes = snapshot.data ?? const <Reporte>[];
-            if (reportes.isEmpty) return const _SinReportes();
+            final bandejas = snapshot.data ??
+                {for (final e in EstadoArchivo.values) e: <Reporte>[]};
+            final activos = bandejas[EstadoArchivo.activo]!;
+            final archivados = bandejas[EstadoArchivo.archivado]!;
+            final papelera = bandejas[EstadoArchivo.papelera]!;
 
-            return ListView.separated(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Espacio.margen,
-                vertical: Espacio.tarjeta,
-              ),
-              itemCount: reportes.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(height: Espacio.canal),
-              itemBuilder: (context, i) {
-                if (i == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: Espacio.base),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Mis reportes', style: Tipo.titulo),
-                        const SizedBox(height: Espacio.base),
-                        Text(
-                          reportes.length == 1
-                              ? '1 caso guardado en este teléfono'
-                              : '${reportes.length} casos guardados en este '
-                                  'teléfono',
-                          style: Tipo.cuerpoSuave,
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Espacio.margen,
+                    Espacio.tarjeta,
+                    Espacio.margen,
+                    Espacio.canal,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Mis reportes', style: Tipo.titulo),
+                      const SizedBox(height: Espacio.base),
+                      Text(
+                        activos.length == 1
+                            ? '1 caso activo en este teléfono'
+                            : '${activos.length} casos activos en este teléfono',
+                        style: Tipo.cuerpoSuave,
+                      ),
+                    ],
+                  ),
+                ),
+
+                TabBar(
+                  controller: _pestanias,
+                  labelColor: Paleta.primario,
+                  unselectedLabelColor: Paleta.textoSuave,
+                  indicatorColor: Paleta.acento,
+                  indicatorWeight: 3,
+                  labelStyle: Tipo.etiqueta.copyWith(color: Paleta.primario),
+                  unselectedLabelStyle: Tipo.etiqueta,
+                  tabs: [
+                    Tab(height: Espacio.tactil, text: 'Activos (${activos.length})'),
+                    Tab(height: Espacio.tactil, text: 'Archivados (${archivados.length})'),
+                    Tab(height: Espacio.tactil, text: 'Papelera (${papelera.length})'),
+                  ],
+                ),
+
+                Expanded(
+                  child: TabBarView(
+                    controller: _pestanias,
+                    children: [
+                      _Bandeja(
+                        reportes: activos,
+                        onAbrir: _abrir,
+                        vacio: const _Vacio(
+                          icono: Icons.folder_outlined,
+                          titulo: 'Todavía no tienes reportes',
+                          detalle: 'Cuando analices un mensaje y lo guardes, '
+                              'aparecerá aquí.',
                         ),
-                      ],
-                    ),
-                  );
-                }
-
-                final reporte = reportes[i - 1];
-                return _FilaReporte(
-                  reporte: reporte,
-                  onTap: () => _abrir(reporte),
-                  onEliminar: () => _eliminar(reporte),
-                );
-              },
+                      ),
+                      _Bandeja(
+                        reportes: archivados,
+                        onAbrir: _abrir,
+                        vacio: const _Vacio(
+                          icono: Icons.inventory_2_outlined,
+                          titulo: 'No hay casos archivados',
+                          detalle: 'Archiva un caso cuando ya no necesites '
+                              'verlo seguido. No se borra nada.',
+                        ),
+                      ),
+                      _Bandeja(
+                        reportes: papelera,
+                        onAbrir: _abrir,
+                        onVaciar: papelera.isEmpty ? null : _vaciarPapelera,
+                        vacio: const _Vacio(
+                          icono: Icons.delete_outline,
+                          titulo: 'La papelera está vacía',
+                          detalle: 'Lo que mandes aquí se queda hasta que tú '
+                              'decidas borrarlo.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -134,9 +216,66 @@ class _PantallaMisReportesState extends State<PantallaMisReportes> {
   }
 }
 
+/// Una de las tres bandejas.
+class _Bandeja extends StatelessWidget {
+  const _Bandeja({
+    required this.reportes,
+    required this.onAbrir,
+    required this.vacio,
+    this.onVaciar,
+  });
+
+  final List<Reporte> reportes;
+  final void Function(Reporte) onAbrir;
+  final Widget vacio;
+
+  /// Solo la papelera lo trae.
+  final VoidCallback? onVaciar;
+
+  @override
+  Widget build(BuildContext context) {
+    if (reportes.isEmpty) return vacio;
+
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Espacio.margen,
+        vertical: Espacio.tarjeta,
+      ),
+      itemCount: reportes.length + (onVaciar == null ? 0 : 1),
+      separatorBuilder: (_, _) => const SizedBox(height: Espacio.canal),
+      itemBuilder: (context, i) {
+        if (i == reportes.length) {
+          return Padding(
+            padding: const EdgeInsets.only(top: Espacio.canal),
+            child: BotonSecundario(
+              texto: 'Vaciar la papelera',
+              icono: Icons.delete_forever_outlined,
+              onPressed: onVaciar,
+            ),
+          );
+        }
+
+        final reporte = reportes[i];
+        return _FilaReporte(
+          reporte: reporte,
+          onTap: () => onAbrir(reporte),
+        );
+      },
+    );
+  }
+}
+
 /// Estado vacío. Es una invitación a actuar, no un mensaje de error.
-class _SinReportes extends StatelessWidget {
-  const _SinReportes();
+class _Vacio extends StatelessWidget {
+  const _Vacio({
+    required this.icono,
+    required this.titulo,
+    required this.detalle,
+  });
+
+  final IconData icono;
+  final String titulo;
+  final String detalle;
 
   @override
   Widget build(BuildContext context) {
@@ -146,28 +285,11 @@ class _SinReportes extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.folder_outlined,
-              size: 56,
-              color: Paleta.tenue,
-            ),
+            Icon(icono, size: 56, color: Paleta.tenue),
             const SizedBox(height: Espacio.tarjeta),
-            const Text(
-              'Todavía no tienes reportes',
-              style: Tipo.subtitulo,
-              textAlign: TextAlign.center,
-            ),
+            Text(titulo, style: Tipo.subtitulo, textAlign: TextAlign.center),
             const SizedBox(height: Espacio.base),
-            const Text(
-              'Cuando analices un mensaje y lo guardes, aparecerá aquí.',
-              style: Tipo.cuerpoSuave,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Espacio.bloque),
-            BotonSecundario(
-              texto: 'Volver',
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+            Text(detalle, style: Tipo.cuerpoSuave, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -176,25 +298,21 @@ class _SinReportes extends StatelessWidget {
 }
 
 class _FilaReporte extends StatelessWidget {
-  const _FilaReporte({
-    required this.reporte,
-    required this.onTap,
-    required this.onEliminar,
-  });
+  const _FilaReporte({required this.reporte, required this.onTap});
 
   final Reporte reporte;
   final VoidCallback onTap;
-  final VoidCallback onEliminar;
 
   @override
   Widget build(BuildContext context) {
     final r = reporte.resultado;
     final monto = r.monto.valor;
+    final ultimo = reporte.ultimoEvento;
 
     return Semantics(
       button: true,
-      label: '${_titulo(r.clasificacion)}, ${reporte.estado}, '
-          '${_fecha(reporte.creadoEn)}',
+      label: '${tituloClasificacion(r.clasificacion)}, ${reporte.estado}, '
+          '${fechaLegible(reporte.creadoEn)}',
       child: InkWell(
         onTap: onTap,
         borderRadius: radioTarjeta,
@@ -206,103 +324,37 @@ class _FilaReporte extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(_titulo(r.clasificacion), style: Tipo.subtitulo),
-                  ),
-                  IconButton(
-                    onPressed: onEliminar,
-                    iconSize: 24,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    tooltip: 'Eliminar este reporte',
-                    icon: const Icon(
-                      Icons.delete_outline,
-                      color: Paleta.tenue,
+                    child: Text(
+                      tituloClasificacion(r.clasificacion),
+                      style: Tipo.subtitulo,
                     ),
                   ),
+                  // La fila entera abre la ficha; el galón solo lo insinúa. Ya
+                  // no hay un icono de borrar aquí: destruir evidencia no puede
+                  // estar a un toque de distancia en una lista.
+                  const Icon(Icons.chevron_right, color: Paleta.tenue),
                 ],
               ),
               const SizedBox(height: Espacio.base),
-              Text(_fecha(reporte.creadoEn), style: Tipo.etiqueta),
+              Text(fechaLegible(reporte.creadoEn), style: Tipo.etiqueta),
               if (monto != null) ...[
                 const SizedBox(height: Espacio.base),
-                Text(
-                  'Monto exigido: S/ ${_cifra(monto)}',
-                  style: Tipo.cuerpo,
-                ),
+                Text('Monto exigido: S/ ${cifraLegible(monto)}',
+                    style: Tipo.cuerpo),
               ],
               const SizedBox(height: Espacio.canal),
-              _Insignia(estado: reporte.estado),
+              InsigniaEstado(estado: reporte.estado),
+              if (ultimo != null) ...[
+                const SizedBox(height: Espacio.base + 4),
+                Text(
+                  'Último movimiento: ${ultimo.tipo.etiqueta.toLowerCase()}',
+                  style: Tipo.etiqueta,
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
-}
-
-/// Estado del caso, en una insignia legible.
-class _Insignia extends StatelessWidget {
-  const _Insignia({required this.estado});
-
-  final String estado;
-
-  @override
-  Widget build(BuildContext context) {
-    // Solo "Guardado" es un estado neutro; el resto son cosas que la persona
-    // ya hizo, y se pintan en azul institucional para reconocerlas.
-    final hecho = estado != 'Guardado';
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Espacio.canal,
-        vertical: Espacio.base,
-      ),
-      decoration: BoxDecoration(
-        color: hecho ? Paleta.primarioSuave : Paleta.superficieBaja,
-        borderRadius: radio,
-        border: Border.all(color: hecho ? Paleta.primario : Paleta.borde),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            hecho ? Icons.check_circle_outline : Icons.lock_outline,
-            size: 20,
-            color: hecho ? Paleta.primario : Paleta.textoSuave,
-          ),
-          const SizedBox(width: Espacio.base),
-          Text(
-            estado,
-            style: Tipo.etiqueta.copyWith(
-              color: hecho ? Paleta.primario : Paleta.textoSuave,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-String _titulo(Clasificacion c) => switch (c) {
-      Clasificacion.extorsion => 'Extorsión',
-      Clasificacion.amenaza => 'Amenaza',
-      Clasificacion.estafa => 'Estafa',
-      Clasificacion.noConcluyente => 'Sin determinar',
-    };
-
-String _cifra(num valor) => valor == valor.roundToDouble()
-    ? valor.round().toString()
-    : valor.toStringAsFixed(2);
-
-const _meses = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre',
-];
-
-String _fecha(DateTime f) {
-  final hh = f.hour.toString().padLeft(2, '0');
-  final mm = f.minute.toString().padLeft(2, '0');
-  return '${f.day} de ${_meses[f.month - 1]} de ${f.year}, $hh:$mm';
 }

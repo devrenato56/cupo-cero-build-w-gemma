@@ -209,7 +209,9 @@ export function PatternsPage() {
                       {pattern.riesgo}
                     </span>
                   </td>
-                  <td className="p-4 font-bold text-emerald-600">{pattern.confianza}%</td>
+                  <td className="p-4 font-bold text-emerald-600">
+                    {typeof pattern.confianza === 'number' ? `${pattern.confianza}%` : '—'}
+                  </td>
                   <td className="p-4 font-extrabold text-[#0a113a]">{pattern.denunciasVinculadas} casos</td>
                   <td className="p-4 font-mono font-medium text-slate-700">
                     {pattern.coincidencias?.telefonos?.[0] || pattern.coincidencias?.cuentas?.[0] || 'Variadas'}

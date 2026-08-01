@@ -75,5 +75,18 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+
+        <!-- Desde Android 11, una app no puede ni siquiera preguntar si existe
+             otra sin declararlo aqui. url_launcher lo necesita para abrir el
+             chat de WhatsApp con la DIRINCRI (app/lib/denuncia/canal_dirincri.dart).
+
+             Es visibilidad de paquetes, no un permiso: deja resolver a que
+             aplicacion mandar un enlace https, y nada mas. El mensaje lo envia
+             la persona desde WhatsApp; la app no puede enviarlo por su cuenta
+             ni leer nada de ahi. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
     </queries>
 </manifest>

@@ -162,10 +162,27 @@ class TestLimiteDeEnvios:
 
 
 class TestCanalUnidireccional:
-    """El panel nunca consulta al movil, y este endpoint no expone datos."""
+    """El panel nunca consulta al movil, y ningun dato vuelve a un telefono."""
 
     def test_no_existe_una_ruta_para_leer_aportes(self, cliente):
         assert cliente.get("/aporte").status_code == 405
 
-    def test_no_se_pueden_listar_los_reportes(self, cliente):
-        assert cliente.get("/reportes").status_code == 404
+    def test_leer_reportes_nunca_devuelve_los_hashes(self, cliente):
+        """`/reportes` existe, pero entrega menos de lo que recibio.
+
+        Este test reemplaza a uno que exigia que la ruta no existiera. Existe
+        desde que la bandeja de denuncias del panel necesito una fila por caso
+        para poder derivarlos y asignarlos; el razonamiento esta en el docstring
+        de la ruta.
+
+        Lo que se protege ahora es lo que de verdad importa: que el hash no
+        salga al navegador. SHA-256 sobre un numero de nueve digitos se recorre
+        por fuerza bruta en minutos, asi que un hash entregado al cliente es un
+        numero de telefono entregado al cliente.
+        """
+        respuesta = cliente.get("/reportes")
+
+        assert respuesta.status_code == 200
+        assert "hash_numero" not in respuesta.text
+        assert "hash_cuenta" not in respuesta.text
+        assert "recibido_en" not in respuesta.text

@@ -63,13 +63,20 @@ export function AlertCard({ alert, onSelect, onGoToMap, onStatusChange, onGenera
             <span className="text-[10px] text-[#52627C] font-semibold uppercase block">Denuncias</span>
             <span className="text-sm font-extrabold text-[#0B1E52]">{alert.denunciasVinculadas}</span>
           </div>
+          {/* Una alerta derivada de aportes reales no tiene tendencia ni
+              confianza: no hay motor de detección detrás, hay una coincidencia
+              de hashes contada en el servidor. Antes salían como "+null%". */}
           <div>
             <span className="text-[10px] text-[#52627C] font-semibold uppercase block">Tendencia</span>
-            <span className="text-sm font-extrabold text-[#0B1E52]">+{alert.variacion}%</span>
+            <span className="text-sm font-extrabold text-[#0B1E52]">
+              {typeof alert.variacion === 'number' ? `+${alert.variacion}%` : '—'}
+            </span>
           </div>
           <div>
             <span className="text-[10px] text-[#52627C] font-semibold uppercase block">Confianza</span>
-            <span className="text-sm font-extrabold text-[#123B7A]">{alert.confianza}%</span>
+            <span className="text-sm font-extrabold text-[#123B7A]">
+              {typeof alert.confianza === 'number' ? `${alert.confianza}%` : '—'}
+            </span>
           </div>
         </div>
 

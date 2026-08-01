@@ -53,7 +53,13 @@ export function PatternDetailModal({ pattern, onClose, onGoToMap, onCreateAlert,
             </div>
             <div>
               <span className="text-[10px] font-bold text-slate-400 uppercase block">Nivel de Confianza</span>
-              <span className="text-sm font-extrabold text-emerald-600">{pattern.confianza}%</span>
+              {/* Sin un modelo que la calcule no hay confianza que reportar.
+                  Un patrón real es una coincidencia exacta de hash SHA-256. */}
+              <span className="text-sm font-extrabold text-emerald-600">
+                {typeof pattern.confianza === 'number'
+                  ? `${pattern.confianza}%`
+                  : <span className="text-slate-500">Coincidencia exacta de hash</span>}
+              </span>
             </div>
             <div>
               <span className="text-[10px] font-bold text-slate-400 uppercase block">Denuncias Vinculadas</span>
@@ -111,7 +117,14 @@ export function PatternDetailModal({ pattern, onClose, onGoToMap, onCreateAlert,
                 <span className="flex items-center gap-1.5 font-semibold text-slate-500 text-[11px] mb-1">
                   <FileText className="w-3.5 h-3.5 text-indigo-600" /> Similitud Textual
                 </span>
-                <span className="font-bold text-emerald-600">{pattern.coincidencias?.similitudTextual || 85}% coincidencia</span>
+                {/* El texto del mensaje nunca sale del teléfono, así que sobre
+                    un aporte real no hay similitud textual que medir. El 85 %
+                    por defecto se mostraba igual. */}
+                <span className="font-bold text-emerald-600">
+                  {typeof pattern.coincidencias?.similitudTextual === 'number'
+                    ? `${pattern.coincidencias.similitudTextual}% coincidencia`
+                    : <span className="text-slate-500 font-medium">No medible: el texto no sale del dispositivo</span>}
+                </span>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl">
@@ -125,7 +138,7 @@ export function PatternDetailModal({ pattern, onClose, onGoToMap, onCreateAlert,
                 <span className="flex items-center gap-1.5 font-semibold text-slate-500 text-[11px] mb-1">
                   <Clock className="w-3.5 h-3.5 text-indigo-600" /> Horarios Recurrentes
                 </span>
-                <span className="font-medium text-slate-700">{pattern.coincidencias?.horarios || 'Variados'}</span>
+                <span className="font-medium text-slate-700">{pattern.coincidencias?.horarios || 'No forma parte del aporte'}</span>
               </div>
             </div>
           </div>

@@ -53,7 +53,7 @@ class _PantallaDecisionState extends State<PantallaDecision> {
   /// El caso sobre el que se trabaja. Si viene del historial se reutiliza, y
   /// si no se crea uno nuevo con el mismo id durante toda la pantalla, para
   /// que guardar y luego denunciar no produzca dos entradas del mismo caso.
-  late final Reporte _reporte = widget.reporteExistente ??
+  late Reporte _reporte = widget.reporteExistente ??
       Reporte(
         id: nuevoIdReporte(),
         creadoEn: DateTime.now(),
@@ -69,12 +69,13 @@ class _PantallaDecisionState extends State<PantallaDecision> {
 
   Future<void> _guardar() async {
     setState(() => _ocupado = true);
-    await _repositorio.guardar(
+    final actualizado = await _repositorio.registrarGuardado(
       _reporte.copyWith(resultado: widget.resultado),
     );
 
     if (!mounted) return;
     setState(() {
+      _reporte = actualizado;
       _ocupado = false;
       _guardado = true;
     });
@@ -82,8 +83,40 @@ class _PantallaDecisionState extends State<PantallaDecision> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: Paleta.texto,
+        duration: const Duration(seconds: 8),
         content: Text(
           'Guardado y cifrado en tu teléfono.',
+          style: Tipo.cuerpo.copyWith(color: Colors.white),
+        ),
+        // Deshacer aquí y no en un menú: el momento en que alguien se
+        // arrepiente de guardar es el segundo siguiente a haberlo hecho. Ocho
+        // segundos son más que los cuatro de la duración normal, porque el
+        // público objetivo lee y decide sin apuro.
+        action: SnackBarAction(
+          label: 'Deshacer',
+          textColor: Colors.white,
+          onPressed: _deshacerGuardado,
+        ),
+      ),
+    );
+  }
+
+  /// Deshace el guardado: el caso desaparece del historial.
+  ///
+  /// Solo se ofrece mientras el caso no haya producido nada más. Si ya se
+  /// generó la denuncia o se envió el aporte, borrarlo entero dejaría a la
+  /// persona sin registro de algo que sí ocurrió, y lo que corresponde es
+  /// archivarlo o mandarlo a la papelera desde su ficha.
+  Future<void> _deshacerGuardado() async {
+    await _repositorio.deshacerGuardado(_reporte.id);
+    if (!mounted) return;
+
+    setState(() => _guardado = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Paleta.texto,
+        content: Text(
+          'Listo, no se guardó nada.',
           style: Tipo.cuerpo.copyWith(color: Colors.white),
         ),
       ),
@@ -101,12 +134,13 @@ class _PantallaDecisionState extends State<PantallaDecision> {
     // Generar la denuncia deja el caso en el historial: si alguien vuelve a
     // buscarlo, tiene que estar. Guardarlo no es una acción aparte que el
     // usuario deba recordar.
-    await _repositorio.marcarDenunciado(
+    final actualizado = await _repositorio.marcarDenunciado(
       _reporte.copyWith(resultado: widget.resultado),
     );
 
     if (!mounted) return;
     setState(() {
+      _reporte = actualizado;
       _ocupado = false;
       _guardado = true;
     });
@@ -121,6 +155,15 @@ class _PantallaDecisionState extends State<PantallaDecision> {
         ),
       ),
     );
+
+    // Al volver, el caso puede haber cambiado: desde esa pantalla se puede
+    // deshacer la denuncia. Se relee en vez de suponer.
+    final relectura = await _repositorio.buscar(_reporte.id);
+    if (!mounted) return;
+    setState(() {
+      _reporte = relectura ?? _reporte;
+      _guardado = relectura != null;
+    });
   }
 
   @override
@@ -181,6 +224,18 @@ class _PantallaDecisionState extends State<PantallaDecision> {
                 hecho: _guardado,
                 onTap: _ocupado || _guardado ? null : _guardar,
               ),
+
+              // El deshacer del aviso emergente dura ocho segundos; este no
+              // caduca. Quien lo pensó mejor un minuto después tiene que poder
+              // encontrarlo sin buscar en un menú.
+              if (_guardado && puedeDeshacerseElGuardado(_reporte)) ...[
+                const SizedBox(height: Espacio.canal),
+                BotonSecundario(
+                  texto: 'Deshacer el guardado',
+                  icono: Icons.undo,
+                  onPressed: _ocupado ? null : _deshacerGuardado,
+                ),
+              ],
 
               const SizedBox(height: Espacio.bloque),
               const Divider(),

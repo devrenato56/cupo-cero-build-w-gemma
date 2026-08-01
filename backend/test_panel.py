@@ -284,6 +284,58 @@ class TestFiltroPorMunicipalidad:
         assert {c["sector"] for c in celdas} == {"Independencia", "Comas"}
 
 
+class TestKAnonimatoEnLaBandejaDeDenuncias:
+    """`/reportes` entrega una fila por caso, y el umbral se aplica igual.
+
+    Es la unica ruta de lectura que no devuelve agregados, asi que es donde el
+    k-anonimato tiene mas que perder. Estos tests son su guardia.
+    """
+
+    def test_un_sector_sobre_el_umbral_entrega_sus_filas(self, cliente):
+        sembrar("Ate", 5)
+
+        cuerpo = cliente.get("/reportes").json()
+
+        assert len(cuerpo["reportes"]) == 5
+        assert cuerpo["reportes_ocultos"] == 0
+
+    def test_un_sector_bajo_el_umbral_no_entrega_ni_una_fila(self, cliente):
+        sembrar("Miraflores", K_ANONIMATO - 1)
+
+        cuerpo = cliente.get("/reportes").json()
+
+        assert cuerpo["reportes"] == []
+        assert cuerpo["reportes_ocultos"] == K_ANONIMATO - 1
+
+    def test_el_sector_oculto_no_aparece_ni_con_su_nombre(self, cliente):
+        sembrar("Ate", 5)
+        sembrar("San Isidro", 1)
+
+        respuesta = cliente.get("/reportes")
+
+        assert "San Isidro" not in respuesta.text
+
+    def test_el_filtro_por_distrito_no_esquiva_el_umbral(self, cliente):
+        # Pedir explicitamente un distrito con dos reportes seria la puerta de
+        # atras obvia. No se abre.
+        sembrar("Ate", 5)
+        sembrar("Miraflores", 2)
+
+        cuerpo = cliente.get("/reportes?sector=Miraflores").json()
+
+        assert cuerpo["reportes"] == []
+
+    def test_las_filas_declaran_si_son_sinteticas(self, cliente):
+        # Presentar datos de demostracion como reales es causal de
+        # descalificacion. El panel necesita poder separarlos en pantalla.
+        sembrar("Ate", 3, sintetico=True)
+        sembrar("Ate", 3)
+
+        modos = [r["sintetico"] for r in cliente.get("/reportes").json()["reportes"]]
+
+        assert sorted(modos) == [False, False, False, True, True, True]
+
+
 class TestLasRutasDeLecturaNoEscriben:
     def test_consultar_no_agrega_registros(self, cliente):
         sembrar("Ate", 4)
@@ -291,9 +343,11 @@ class TestLasRutasDeLecturaNoEscriben:
         cliente.get("/mapa")
         cliente.get("/metricas")
         cliente.get("/patrones")
+        cliente.get("/reportes")
 
         assert len(main._memoria) == 4
 
     def test_no_se_puede_escribir_por_las_rutas_de_lectura(self, cliente):
         assert cliente.post("/mapa", json={}).status_code == 405
         assert cliente.post("/patrones", json={}).status_code == 405
+        assert cliente.post("/reportes", json={}).status_code == 405

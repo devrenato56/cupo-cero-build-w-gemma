@@ -47,11 +47,15 @@ export function AlertDetailModal({ alert, onClose, onGoToMap, onAddNote }) {
             </div>
             <div>
               <span className="text-[10px] font-bold text-slate-400 uppercase block">Incremento</span>
-              <span className="text-base font-extrabold text-rose-600">+{alert.variacion}%</span>
+              <span className="text-base font-extrabold text-rose-600">
+                {typeof alert.variacion === 'number' ? `+${alert.variacion}%` : '—'}
+              </span>
             </div>
             <div>
               <span className="text-[10px] font-bold text-slate-400 uppercase block">Confianza</span>
-              <span className="text-base font-extrabold text-emerald-600">{alert.confianza}%</span>
+              <span className="text-base font-extrabold text-emerald-600">
+                {typeof alert.confianza === 'number' ? `${alert.confianza}%` : '—'}
+              </span>
             </div>
             <div>
               <span className="text-[10px] font-bold text-slate-400 uppercase block">Número Emisor</span>

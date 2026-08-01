@@ -1,10 +1,47 @@
 {
   "hosting": {
-    "public": "panel",
+    "//": [
+      "Se publica panel/dist, no panel/. Desde que el panel pasó a React + Vite,",
+      "panel/index.html carga /src/main.jsx, que solo existe durante el desarrollo:",
+      "subir la carpeta fuente dejaba el sitio en blanco en producción.",
+      "Ejecutar 'npm run build' dentro de panel/ antes de desplegar."
+    ],
+    "public": "panel/dist",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "//": "Sin esto el navegador puede abrir el APK como texto en vez de descargarlo.",
+        "source": "**/*.apk",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/vnd.android.package-archive"
+          },
+          {
+            "key": "Content-Disposition",
+            "value": "attachment; filename=\"cupo-cero.apk\""
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "//": "URL corta para repartir: /descargar lleva a la pagina de descarga del APK.",
+        "source": "/descargar",
+        "destination": "/descargar.html",
+        "type": 301
+      }
+    ],
+    "rewrites": [
+      {
+        "//": "El panel usa react-router. Sin esto, recargar en /mapa o /patrones da 404, porque esas rutas no son archivos. Los archivos que si existen (como el APK) se sirven directo: el rewrite solo actua cuando no hay coincidencia.",
+        "source": "**",
+        "destination": "/index.html"
+      }
     ]
   }
 }

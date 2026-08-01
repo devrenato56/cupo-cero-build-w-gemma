@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, FileText, MapPin, Clock, ShieldAlert, Phone, CreditCard, User, Share2, Send, Activity, Bell, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
+import { OrigenChip } from '../common/OrigenChip';
 import { MODALIDADES, RANGOS } from '../../utils/constants';
 
 export function ComplaintDetailModal({
@@ -43,7 +44,13 @@ export function ComplaintDetailModal({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono font-bold text-slate-500">{complaint.id}</span>
-                {riskBadge[complaint.riesgo] || <Badge variant="warning">{complaint.riesgo || 'Alto'}</Badge>}
+                <OrigenChip origen={complaint.origen} />
+                {/* Antes, un caso sin riesgo evaluado salía como "Alto" por el
+                    valor por defecto. Un nivel de riesgo inventado sobre un
+                    hecho real es exactamente lo que no puede pasar aquí. */}
+                {complaint.riesgo
+                  ? (riskBadge[complaint.riesgo] || <Badge variant="warning">{complaint.riesgo}</Badge>)
+                  : <Badge variant="secondary">RIESGO SIN EVALUAR</Badge>}
               </div>
               <h3 className="font-extrabold text-base text-[#0a113a] leading-tight mt-0.5">
                 Denuncia por {MODALIDADES[complaint.modalidad] || 'Extorsión'} — {complaint.lugar}
@@ -68,7 +75,7 @@ export function ComplaintDetailModal({
             </div>
             <div>
               <span className="text-[10px] font-bold text-slate-400 uppercase block">Canal de Ingreso</span>
-              <span className="text-xs font-bold text-indigo-700">App Cupo Cero (Cifrado)</span>
+              <span className="text-xs font-bold text-indigo-700">{complaint.canal || 'App Cupo Cero'}</span>
             </div>
             <div>
               <span className="text-[10px] font-bold text-slate-400 uppercase block">Responsable</span>
@@ -104,8 +111,16 @@ export function ComplaintDetailModal({
               <div className="flex flex-col gap-1 text-slate-700">
                 <div><strong>Sector:</strong> {complaint.lugar}</div>
                 <div><strong>Modalidad:</strong> {MODALIDADES[complaint.modalidad] || complaint.modalidad}</div>
-                <div><strong>Monto Exigido:</strong> {RANGOS[complaint.rango] || 'S/ 500 - S/ 1,500'}</div>
-                <div><strong>Rubro Afectado:</strong> Bodegas / Comercio Local</div>
+                <div><strong>Monto Exigido:</strong> {RANGOS[complaint.rango] || 'No informado'}</div>
+                {/* El rubro no viaja en el aporte. Estaba escrito fijo. */}
+                <div><strong>Rubro Afectado:</strong> {complaint.negocio || 'No informado'}</div>
+                {complaint.ubicacionReferencial && (
+                  <div className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                    La ubicación es el distrito, no una dirección: la app nunca
+                    consulta el GPS. En el mapa se dibuja sobre el centro del
+                    distrito (RNF-04).
+                  </div>
+                )}
               </div>
             </div>
 
@@ -126,27 +141,44 @@ export function ComplaintDetailModal({
             </div>
           </div>
 
-          {/* Coincidencias e Identificadores Anonimizados */}
+          {/* Coincidencias e Identificadores Anonimizados.
+
+              En un aporte real, el teléfono y la cuenta llegan al servidor como
+              SHA-256 y el servidor NO los entrega al navegador: con un hash en
+              el cliente, probar los mil millones de números peruanos hasta dar
+              con el que coincide es cuestión de minutos. La agrupación por
+              número recurrente se hace del lado del servidor y se ve en la
+              pantalla de Patrones.
+
+              El alias tampoco viaja: no está entre los seis campos del aporte.
+              Los valores que se mostraban aquí eran del caso de demostración,
+              escritos fijos, y aparecían igual sobre una denuncia real. */}
           <div className="flex flex-col gap-2">
-            <h4 className="font-bold text-xs text-[#0a113a]">Elementos Anonimizados Extraídos por Gemma 4 Local</h4>
+            <h4 className="font-bold text-xs text-[#0a113a]">Elementos Anonimizados Extraídos por Gemma 4 en el Dispositivo</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl">
                 <span className="flex items-center gap-1.5 font-semibold text-slate-500 text-[11px] mb-1">
                   <Phone className="w-3.5 h-3.5 text-indigo-600" /> Teléfono Emisor (Hash)
                 </span>
-                <span className="font-mono font-bold text-slate-800">*** *** 4821</span>
+                <span className="font-mono font-bold text-slate-800">
+                  {complaint.hashNumero || 'No se entrega al navegador'}
+                </span>
               </div>
               <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl">
                 <span className="flex items-center gap-1.5 font-semibold text-slate-500 text-[11px] mb-1">
                   <CreditCard className="w-3.5 h-3.5 text-indigo-600" /> Cuenta Pago (Hash)
                 </span>
-                <span className="font-mono font-bold text-slate-800">YAPE **** 7392</span>
+                <span className="font-mono font-bold text-slate-800">
+                  {complaint.hashCuenta || 'No se entrega al navegador'}
+                </span>
               </div>
               <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl">
                 <span className="flex items-center gap-1.5 font-semibold text-slate-500 text-[11px] mb-1">
                   <User className="w-3.5 h-3.5 text-indigo-600" /> Alias Detectado
                 </span>
-                <span className="font-semibold text-slate-800">"El Ingeniero"</span>
+                <span className="font-semibold text-slate-800">
+                  {complaint.alias || 'No forma parte del aporte'}
+                </span>
               </div>
             </div>
           </div>
@@ -157,12 +189,23 @@ export function ComplaintDetailModal({
               <Activity className="w-5 h-5 text-indigo-700" />
               <div>
                 <strong className="text-xs text-indigo-950 font-bold block">Vinculación con Inteligencia:</strong>
-                <span className="text-[11px] text-indigo-800">Esta denuncia está vinculada al Patrón PTR-00892 y a la Alerta ALT-101.</span>
+                <span className="text-[11px] text-indigo-800">
+                  {complaint.vinculacion
+                    || 'La coincidencia por número recurrente se calcula sobre los hashes en el servidor. Revísala en la pantalla de Patrones.'}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Línea de Tiempo de Trazabilidad Completa */}
+          {/* Línea de Tiempo de Trazabilidad.
+
+              Antes traía tres hitos escritos a mano con horas fijas —09:42,
+              10:15, 11:30— y una vinculación a un patrón concreto. Sobre un caso
+              de demostración eso ilustra; sobre un aporte real es un acta de
+              actuaciones que nadie realizó.
+
+              Ahora el único hito garantizado es el que sí ocurrió —el aporte
+              llegó— y el resto son las notas que el analista va agregando. */}
           <div className="flex flex-col gap-2 border-t border-slate-200 pt-4">
             <h4 className="font-bold text-xs text-[#0a113a] flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-slate-500" />
@@ -172,23 +215,13 @@ export function ComplaintDetailModal({
             <div className="border-l-2 border-slate-200 ml-2 pl-4 flex flex-col gap-3 py-1">
               <div className="relative">
                 <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-emerald-600" />
-                <span className="text-[10px] font-mono font-bold text-slate-400">{complaint.fecha} 09:42</span>
-                <p className="text-xs font-bold text-slate-800">Denuncia recibida vía App Cupo Cero</p>
-                <span className="text-[11px] text-slate-500">Procesada íntegramente en dispositivo con Gemma 4. Hash anonimizado.</span>
-              </div>
-
-              <div className="relative">
-                <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-indigo-600" />
-                <span className="text-[10px] font-mono font-bold text-slate-400">{complaint.fecha} 10:15</span>
-                <p className="text-xs font-bold text-slate-800">Validación y evaluación de riesgo inicial</p>
-                <span className="text-[11px] text-slate-500">Evaluado como Riesgo Alto por concentración territorial en {complaint.lugar}.</span>
-              </div>
-
-              <div className="relative">
-                <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-purple-600" />
-                <span className="text-[10px] font-mono font-bold text-slate-400">{complaint.fecha} 11:30</span>
-                <p className="text-xs font-bold text-slate-800">Vinculación con Patrón PTR-00892</p>
-                <span className="text-[11px] text-slate-500">Coincidencia automática por similitud de hash telefónico.</span>
+                <span className="text-[10px] font-mono font-bold text-slate-400">{complaint.fecha}</span>
+                <p className="text-xs font-bold text-slate-800">Aporte recibido vía App Cupo Cero</p>
+                <span className="text-[11px] text-slate-500">
+                  El mensaje se analizó íntegramente en el dispositivo con Gemma 4.
+                  Al servidor llegaron seis campos agregados, sin el texto, sin la
+                  captura y sin datos de quien lo envió.
+                </span>
               </div>
 
               {complaint.trazabilidadNotas?.map((t, idx) => (

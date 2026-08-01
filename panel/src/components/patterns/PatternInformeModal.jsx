@@ -16,7 +16,7 @@ EXPEDIENTE DE INTELIGENCIA N.º ${pattern.id}
 • Título del Patrón: ${pattern.titulo}
 • Categoría de Coincidencia: ${pattern.tipoLabel || pattern.tipo}
 • Nivel de Riesgo Evaluado: ${pattern.riesgo.toUpperCase()}
-• Nivel de Confianza Algorítmica: ${pattern.confianza}%
+• Nivel de Confianza Algorítmica: ${typeof pattern.confianza === 'number' ? `${pattern.confianza}%` : 'No aplica — coincidencia exacta de hash SHA-256'}
 • Total Denuncias Vinculadas: ${pattern.denunciasVinculadas} denuncias
 • Periodo Registrado: Del ${pattern.primeraAparicion} al ${pattern.ultimaAparicion}
 
@@ -24,7 +24,7 @@ EXPEDIENTE DE INTELIGENCIA N.º ${pattern.id}
 • Números Telefónicos Recurrentes: ${pattern.coincidencias?.telefonos?.join(', ') || 'En proceso'}
 • Cuentas de Pago Coincidentes: ${pattern.coincidencias?.cuentas?.join(', ') || 'En proceso'}
 • Alias Identificado: ${pattern.coincidencias?.alias?.join(', ') || 'No registrado'}
-• Similitud Textual de Amenaza: ${pattern.coincidencias?.similitudTextual || 85}%
+• Similitud Textual de Amenaza: ${typeof pattern.coincidencias?.similitudTextual === 'number' ? `${pattern.coincidencias.similitudTextual}%` : 'No medible — el texto del mensaje no sale del dispositivo'}
 • Coincidencia de Vehículos: ${pattern.coincidencias?.vehiculos?.join(', ') || 'No registrado'}
 
 3. SECTORES Y JURISDICCIONES AFECTADAS
