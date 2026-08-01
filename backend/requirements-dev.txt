@@ -1,0 +1,7 @@
+# Dependencias solo para correr los tests. No van a Cloud Run.
+#
+#   .venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+#   .venv/Scripts/python.exe -m pytest -v
+-r requirements.txt
+pytest==9.1.1
+httpx==0.28.1

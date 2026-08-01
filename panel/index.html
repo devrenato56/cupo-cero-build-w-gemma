@@ -1,37 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="utf-8">
-    <title>Panel CODISEC — Cupo Cero</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <style>
-        body {
-            margin: 0;
-            font-family: system-ui, sans-serif;
-        }
-
-        #banner {
-            background: #fef3c7;
-            border-bottom: 1px solid #d97706;
-            padding: 10px 16px;
-        }
-
-        #mapa {
-            height: calc(100vh - 45px);
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de Extorsión — Inteligencia Municipal · Cupo Cero</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-
-<body>
-    <div id="banner">⚠️ <strong>Datos sintéticos de demostración.</strong> Celdas con menos de 3 reportes no se
-        muestran.</div>
-    <div id="mapa"></div>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        const mapa = L.map('mapa').setView([-12.0464, -77.0428], 11);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapa);
-    </script>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased overflow-x-hidden">
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
-
 </html>

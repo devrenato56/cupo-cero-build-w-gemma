@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Subir Captura - Cupo Cero</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#dadada",
+                        "background": "#f9f9f9",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-tertiary-fixed-variant": "#354a53",
+                        "inverse-primary": "#bdc2ff",
+                        "inverse-on-surface": "#f1f1f1",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#8690ee",
+                        "surface-container": "#eeeeee",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed": "#071e27",
+                        "inverse-surface": "#2f3131",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#343d96",
+                        "tertiary-fixed": "#cfe6f2",
+                        "on-surface": "#1a1c1c",
+                        "on-primary-fixed": "#000767",
+                        "outline": "#767683",
+                        "on-secondary-fixed": "#281900",
+                        "outline-variant": "#c6c5d4",
+                        "secondary": "#7e5700",
+                        "on-tertiary-container": "#859ba6",
+                        "secondary-container": "#feb300",
+                        "surface-bright": "#f9f9f9",
+                        "surface-tint": "#4c56af",
+                        "primary-fixed": "#e0e0ff",
+                        "primary": "#000666",
+                        "surface-variant": "#e2e2e2",
+                        "surface": "#f9f9f9",
+                        "on-surface-variant": "#454652",
+                        "secondary-fixed-dim": "#ffba38",
+                        "tertiary": "#071e27",
+                        "on-secondary-fixed-variant": "#604100",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#bdc2ff",
+                        "surface-container-high": "#e8e8e8",
+                        "secondary-fixed": "#ffdeac",
+                        "on-background": "#1a1c1c",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#1a237e",
+                        "tertiary-container": "#1e333c",
+                        "surface-container-low": "#f3f3f3",
+                        "on-secondary-container": "#6a4800",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#b4cad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "20px",
+                        "stack-lg": "32px",
+                        "base": "8px",
+                        "touch-target-min": "56px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["20px", { "lineHeight": "30px", "fontWeight": "400" }],
+                        "body-md": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-thick {
+            font-variation-settings: 'wght' 600;
+        }
+        
+        /* Loading Animation */
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--tw-colors-surface-container-highest);
+            border-bottom-color: var(--tw-colors-primary-container);
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant flat no shadows flex items-center px-margin-mobile h-touch-target-min w-full">
+<div class="flex items-center gap-gutter">
+<!-- Back button for task flow -->
+<button class="text-on-surface-variant hover:bg-surface-container-high transition-colors active:opacity-80 transition-opacity rounded-full p-2 flex items-center justify-center h-10 w-10">
+<span class="material-symbols-outlined icon-thick" style="font-variation-settings: 'wght' 600;">arrow_back</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary icon-thick" style="font-variation-settings: 'wght' 600;">shield</span>
+<h1 class="font-headline-md text-headline-md-mobile text-primary tracking-tight">Cupo Cero</h1>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-[calc(56px+32px)] px-margin-mobile pb-stack-lg max-w-2xl mx-auto w-full flex flex-col gap-stack-lg" id="main-content">
+<!-- Reassuring Intro Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-[24px] flex flex-col gap-base shadow-sm">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container icon-thick" style="font-variation-settings: 'FILL' 1, 'wght' 600;">lock</span>
+<h2 class="font-label-lg text-label-lg text-on-surface">Proceso Seguro y Privado</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Toda la información se analiza localmente en su dispositivo. No enviamos imágenes a nuestros servidores sin su autorización.
+            </p>
+</div>
+<!-- Action Area -->
+<div class="flex flex-col gap-gutter">
+<!-- Primary Action -->
+<button class="w-full h-touch-target-min bg-primary-container text-on-primary rounded-lg flex items-center justify-center gap-3 shadow-[0_4px_0_0_rgba(0,6,102,1)] active:shadow-none active:translate-y-[4px] transition-all duration-100" id="btn-upload">
+<span class="material-symbols-outlined icon-thick" style="font-variation-settings: 'wght' 600;">image</span>
+<span class="font-label-lg text-label-lg">Adjuntar captura de pantalla</span>
+</button>
+<!-- Divider -->
+<div class="flex items-center gap-4 my-base">
+<div class="h-px bg-outline-variant flex-grow"></div>
+<span class="font-label-md text-label-md text-outline">O</span>
+<div class="h-px bg-outline-variant flex-grow"></div>
+</div>
+<!-- Alternative Action -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-[24px] flex flex-col gap-gutter shadow-sm">
+<label class="font-label-lg text-label-lg text-on-surface block" for="manual-text">Pegar mensaje manualmente</label>
+<div class="relative">
+<textarea class="w-full bg-surface-container-low border-0 border-b-2 border-outline-variant focus:border-primary focus:ring-0 rounded-t-lg p-4 font-body-md text-body-md text-on-surface placeholder-on-surface-variant resize-none transition-colors" id="manual-text" placeholder="Escriba o pegue el texto de la amenaza aquí..." rows="5"></textarea>
+</div>
+<button class="w-full h-touch-target-min border-2 border-primary-container text-primary-container rounded-lg flex items-center justify-center font-label-lg text-label-lg hover:bg-surface-container-high transition-colors active:opacity-80">
+                    Analizar Texto
+                </button>
+</div>
+</div>
+</main>
+<!-- Loading State (Hidden by default) -->
+<div class="hidden fixed inset-0 bg-background z-40 flex flex-col items-center justify-center px-margin-mobile text-center gap-stack-lg" id="loading-state">
+<div class="loader"></div>
+<div class="flex flex-col gap-base">
+<h2 class="font-headline-md text-headline-md-mobile text-on-surface">Analizando en tu dispositivo...</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Por favor espere, estamos procesando la información de manera segura.</p>
+</div>
+</div>
+<!-- Footer (Suppressed based on contextual rules for transactional screen, keeping canvas clean) -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnUpload = document.getElementById('btn-upload');
+            const mainContent = document.getElementById('main-content');
+            const loadingState = document.getElementById('loading-state');
+
+            if (btnUpload && mainContent && loadingState) {
+                btnUpload.addEventListener('click', () => {
+                    // Hide main content canvas
+                    mainContent.classList.add('hidden');
+                    // Show loading state overlay
+                    loadingState.classList.remove('hidden');
+                    
+                    // Simulate processing time
+                    setTimeout(() => {
+                        // Reset for demo purposes
+                        loadingState.classList.add('hidden');
+                        mainContent.classList.remove('hidden');
+                        alert("Análisis completado (Simulación)");
+                    }, 3000);
+                });
+            }
+        });
+    </script>
+</body></html>

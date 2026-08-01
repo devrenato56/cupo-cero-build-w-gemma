@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Reportes - Inteligencia Municipal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#001f25",
+                        "primary-container": "#1a237e",
+                        "on-secondary-fixed": "#00105c",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#343d96",
+                        "on-background": "#191c1e",
+                        "surface-container-low": "#f2f4f7",
+                        "on-primary-fixed": "#000767",
+                        "secondary": "#4355b9",
+                        "surface": "#f7f9fc",
+                        "surface-container-high": "#e6e8eb",
+                        "surface-tint": "#4c56af",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#8690ee",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#00353d",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "surface-container": "#eceef1",
+                        "background": "#f7f9fc",
+                        "outline": "#767683",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#eff1f4",
+                        "on-error": "#ffffff",
+                        "on-surface": "#191c1e",
+                        "inverse-primary": "#bdc2ff",
+                        "secondary-fixed-dim": "#bac3ff",
+                        "secondary-fixed": "#dee0ff",
+                        "tertiary": "#001e24",
+                        "inverse-surface": "#2d3133",
+                        "tertiary-fixed": "#a1efff",
+                        "secondary-container": "#8596ff",
+                        "outline-variant": "#c6c5d4",
+                        "on-secondary-container": "#11278e",
+                        "on-secondary-fixed-variant": "#293ca0",
+                        "surface-variant": "#e0e3e6",
+                        "surface-bright": "#f7f9fc",
+                        "surface-dim": "#d8dadd",
+                        "on-primary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary": "#000666",
+                        "primary-fixed-dim": "#bdc2ff",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#e0e0ff",
+                        "on-tertiary-container": "#00a6bc",
+                        "on-surface-variant": "#454652",
+                        "surface-container-highest": "#e0e3e6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "20px",
+                        "xl": "32px",
+                        "sm": "8px",
+                        "md": "16px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "margin": "40px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "headline-md-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-md-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[280px] bg-surface border-r border-outline-variant flex flex-col py-lg px-md z-20 hidden md:flex">
+<div class="mb-xl flex items-center gap-md px-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary">Inteligencia Municipal</h1>
+<p class="font-label-md text-label-md text-on-surface-variant">Unidad de Extorsión</p>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-sm">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-label-md text-label-md">Mapa de calor</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined">notifications_active</span>
+<span class="font-label-md text-label-md">Alertas</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span class="font-label-md text-label-md">Patrones</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-primary font-bold border-r-2 border-primary bg-surface-container opacity-80 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">assessment</span>
+<span class="font-label-md text-label-md">Reportes</span>
+</a>
+</nav>
+<div class="mt-auto pt-md">
+<button class="w-full bg-primary text-on-primary hover:opacity-90 font-label-md text-label-md py-md px-md rounded-lg flex items-center justify-center gap-sm transition-opacity">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+                Nuevo Reporte
+            </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-0 md:ml-[280px] flex-1 flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-margin z-10">
+<div class="flex items-center gap-lg">
+<h2 class="font-title-lg text-title-lg text-primary font-bold md:hidden">Panel de Extorsión</h2>
+<div class="hidden md:flex gap-lg">
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-colors flex items-center gap-xs" href="#">
+                        Selector de Distrito
+                        <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary transition-colors flex items-center gap-xs" href="#">
+                        Rango de Fechas
+                        <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</a>
+</div>
+</div>
+<div class="flex items-center gap-md text-on-surface-variant">
+<button class="hover:text-primary transition-colors hover:scale-95 duration-150 p-xs rounded-full"><span class="material-symbols-outlined">settings</span></button>
+<button class="hover:text-primary transition-colors hover:scale-95 duration-150 p-xs rounded-full"><span class="material-symbols-outlined">help_outline</span></button>
+<button class="hover:text-primary transition-colors hover:scale-95 duration-150 p-xs rounded-full"><span class="material-symbols-outlined">account_circle</span></button>
+</div>
+</header>
+<!-- Canvas -->
+<div class="pt-24 px-margin pb-margin max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Report Generator Form (Left Column) -->
+<div class="lg:col-span-4 flex flex-col gap-lg">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md">
+<h3 class="font-title-lg text-title-lg text-primary mb-md">Generar Reporte Institucional</h3>
+<form class="flex flex-col gap-md">
+<!-- Period -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs">Periodo de Análisis</label>
+<select class="w-full bg-surface border border-outline-variant rounded-lg p-sm font-body-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+<option>Últimos 30 días</option>
+<option>Trimestre Actual</option>
+<option>Semestre I - 2024</option>
+<option>Personalizado...</option>
+</select>
+</div>
+<!-- Sections to Include -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs">Secciones (Plan de Acción)</label>
+<div class="flex flex-col gap-xs">
+<label class="flex items-center gap-sm">
+<input checked="" class="text-primary rounded border-outline-variant focus:ring-primary" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface-variant">Resumen Ejecutivo</span>
+</label>
+<label class="flex items-center gap-sm">
+<input checked="" class="text-primary rounded border-outline-variant focus:ring-primary" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface-variant">Análisis Geoespacial (Heatmaps)</span>
+</label>
+<label class="flex items-center gap-sm">
+<input checked="" class="text-primary rounded border-outline-variant focus:ring-primary" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface-variant">Perfil Criminológico</span>
+</label>
+<label class="flex items-center gap-sm">
+<input class="text-primary rounded border-outline-variant focus:ring-primary" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface-variant">Recomendaciones Tácticas</span>
+</label>
+</div>
+</div>
+<!-- Format -->
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-xs">Formato de Exportación</label>
+<div class="flex gap-md">
+<label class="flex-1 border border-outline-variant rounded-lg p-sm flex items-center justify-center gap-sm cursor-pointer hover:bg-surface-container transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary-fixed">
+<input checked="" class="hidden" name="format" type="radio" value="pdf"/>
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">picture_as_pdf</span>
+<span class="font-label-md text-label-md text-on-surface">PDF</span>
+</label>
+<label class="flex-1 border border-outline-variant rounded-lg p-sm flex items-center justify-center gap-sm cursor-pointer hover:bg-surface-container transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary-fixed">
+<input class="hidden" name="format" type="radio" value="excel"/>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">table</span>
+<span class="font-label-md text-label-md text-on-surface">Excel (Datos)</span>
+</label>
+</div>
+</div>
+<button class="mt-sm w-full bg-primary text-on-primary font-label-md text-label-md py-md px-md rounded-lg flex items-center justify-center gap-sm hover:opacity-90 transition-opacity" type="button">
+<span class="material-symbols-outlined">download</span>
+                            Generar y Descargar
+                        </button>
+</form>
+</div>
+<!-- Methodology Note -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-md flex gap-md">
+<span class="material-symbols-outlined text-tertiary-container" style="font-variation-settings: 'FILL' 1;">info</span>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface mb-xs">Metodología CODISEC</h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">
+                            Los reportes generados cumplen con los lineamientos del Plan de Acción Distrital de Seguridad Ciudadana, asegurando trazabilidad estadística para sustento operativo.
+                        </p>
+</div>
+</div>
+</div>
+<!-- Preview & History (Right Column) -->
+<div class="lg:col-span-8 flex flex-col gap-lg">
+<!-- Preview Canvas -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl flex flex-col h-[500px] overflow-hidden relative">
+<div class="p-md border-b border-outline-variant bg-surface flex justify-between items-center">
+<h3 class="font-label-md text-label-md text-on-surface">Vista Previa del Documento</h3>
+<div class="flex gap-sm">
+<button class="p-xs hover:bg-surface-container rounded text-on-surface-variant"><span class="material-symbols-outlined">zoom_in</span></button>
+<button class="p-xs hover:bg-surface-container rounded text-on-surface-variant"><span class="material-symbols-outlined">zoom_out</span></button>
+</div>
+</div>
+<div class="flex-1 bg-surface-variant p-lg overflow-y-auto flex justify-center">
+<!-- Simulated PDF Page -->
+<div class="bg-surface-container-lowest w-[400px] shadow-sm p-xl flex flex-col gap-md">
+<div class="border-b-2 border-primary pb-sm flex justify-between items-end">
+<div>
+<div class="text-[10px] font-bold text-primary tracking-widest">REPORTE INSTITUCIONAL</div>
+<div class="text-[18px] font-bold text-on-surface mt-xs">Análisis de Extorsión</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest"></div>
+</div>
+<div class="h-4 w-3/4 bg-surface-container rounded mt-md"></div>
+<div class="h-4 w-full bg-surface-container rounded"></div>
+<div class="h-4 w-5/6 bg-surface-container rounded"></div>
+<div class="mt-lg border border-outline-variant h-32 rounded bg-surface-container-lowest flex items-center justify-center relative overflow-hidden">
+<img class="object-cover w-full h-full opacity-60" data-alt="A highly detailed data visualization map showing heat signatures over a gridded city layout, rendered in a corporate administrative style with deep primary indigo and bright amber alert zones, against a pristine light gray background, conveying authoritative analytics." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7xj0IVbZR8FcYBEBJ2cKjcpUGXSg7tluH9PEuFvHgRoLy6SRnGhhnyP1QlOPtFvZsTVkOD3hDuSqLimcMhTLxFJyALOroeXQ_J1xgfBtC2KTq2hWGrdQF1zru5Y4E4XeTXKA1_x5sv_90-gSf7d3yDP4T_XjKQrOxaz9UTrm6JgSCI3n2s0NZea9jAqcw4OCLPff8Gs5Zi7qrCjG8hJtcbK730sJIlohvh-AYFM7sY-gYQNV8E1RlUDxk9kJa2cQSNO_WFcegGxJF"/>
+</div>
+<div class="h-4 w-1/2 bg-surface-container rounded mt-lg"></div>
+<div class="h-4 w-full bg-surface-container rounded"></div>
+</div>
+</div>
+</div>
+<!-- History List -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-title-lg text-title-lg text-on-surface">Reportes Recientes</h3>
+<button class="font-label-md text-label-md text-primary hover:underline">Ver todos</button>
+</div>
+<div class="flex flex-col border border-outline-variant rounded-lg overflow-hidden">
+<!-- Table Header -->
+<div class="flex items-center px-md py-sm bg-surface-container-low border-b border-outline-variant font-label-md text-label-md text-on-surface-variant">
+<div class="w-2/5">Nombre del Reporte</div>
+<div class="w-1/5">Fecha</div>
+<div class="w-1/5">Tipo</div>
+<div class="w-1/5 text-right">Acción</div>
+</div>
+<!-- Rows -->
+<div class="flex items-center px-md py-sm border-b border-outline-variant hover:bg-surface-container-low transition-colors group">
+<div class="w-2/5 font-body-md text-body-md text-on-surface flex items-center gap-sm">
+<span class="material-symbols-outlined text-error text-[18px]">picture_as_pdf</span>
+                                Análisis Mensual_Octubre_24.pdf
+                            </div>
+<div class="w-1/5 font-body-md text-body-md text-on-surface-variant">24 Oct 2024</div>
+<div class="w-1/5">
+<span class="px-sm py-xs bg-primary-fixed text-on-primary-fixed rounded-full font-label-md text-[10px]">Ejecutivo</span>
+</div>
+<div class="w-1/5 text-right">
+<button class="text-primary hover:text-primary-container p-xs"><span class="material-symbols-outlined text-[20px]">download</span></button>
+</div>
+</div>
+<div class="flex items-center px-md py-sm border-b border-outline-variant hover:bg-surface-container-low transition-colors group">
+<div class="w-2/5 font-body-md text-body-md text-on-surface flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">table</span>
+                                Data_Cruda_Trimestre3.xlsx
+                            </div>
+<div class="w-1/5 font-body-md text-body-md text-on-surface-variant">15 Oct 2024</div>
+<div class="w-1/5">
+<span class="px-sm py-xs bg-secondary-fixed text-on-secondary-fixed rounded-full font-label-md text-[10px]">Operativo</span>
+</div>
+<div class="w-1/5 text-right">
+<button class="text-primary hover:text-primary-container p-xs"><span class="material-symbols-outlined text-[20px]">download</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cupo Cero - Inicio</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#dadada",
+                        "background": "#f9f9f9",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-tertiary-fixed-variant": "#354a53",
+                        "inverse-primary": "#bdc2ff",
+                        "inverse-on-surface": "#f1f1f1",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#8690ee",
+                        "surface-container": "#eeeeee",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed": "#071e27",
+                        "inverse-surface": "#2f3131",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#343d96",
+                        "tertiary-fixed": "#cfe6f2",
+                        "on-surface": "#1a1c1c",
+                        "on-primary-fixed": "#000767",
+                        "outline": "#767683",
+                        "on-secondary-fixed": "#281900",
+                        "outline-variant": "#c6c5d4",
+                        "secondary": "#7e5700",
+                        "on-tertiary-container": "#859ba6",
+                        "secondary-container": "#feb300",
+                        "surface-bright": "#f9f9f9",
+                        "surface-tint": "#4c56af",
+                        "primary-fixed": "#e0e0ff",
+                        "primary": "#000666",
+                        "surface-variant": "#e2e2e2",
+                        "surface": "#f9f9f9",
+                        "on-surface-variant": "#454652",
+                        "secondary-fixed-dim": "#ffba38",
+                        "tertiary": "#071e27",
+                        "on-secondary-fixed-variant": "#604100",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#bdc2ff",
+                        "surface-container-high": "#e8e8e8",
+                        "secondary-fixed": "#ffdeac",
+                        "on-background": "#1a1c1c",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#1a237e",
+                        "tertiary-container": "#1e333c",
+                        "surface-container-low": "#f3f3f3",
+                        "on-secondary-container": "#6a4800",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#b4cad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "20px",
+                        "stack-lg": "32px",
+                        "base": "8px",
+                        "touch-target-min": "56px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["20px", { "lineHeight": "30px", "fontWeight": "400" }],
+                        "body-md": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-thick {
+            font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md antialiased pb-[80px]">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex items-center px-margin-mobile h-touch-target-min">
+<div class="flex items-center gap-base text-primary dark:text-primary-fixed hover:bg-surface-container-high transition-colors active:opacity-80 transition-opacity rounded-lg p-2 cursor-pointer">
+<span class="material-symbols-outlined icon-thick text-[28px]" data-icon="shield">shield</span>
+<h1 class="font-headline-md text-headline-md-mobile text-primary dark:text-primary-fixed tracking-tight">Cupo Cero</h1>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex flex-col items-center justify-center px-margin-mobile pt-[80px] pb-stack-lg w-full max-w-lg mx-auto gap-stack-lg mt-12">
+<!-- Primary Action Section -->
+<div class="w-full flex flex-col items-center text-center gap-base">
+<button class="w-full bg-primary-container text-on-primary min-h-touch-target-min rounded-lg flex flex-col items-center justify-center py-6 px-4 shadow-[0_4px_0_0_rgba(26,35,126,0.3)] active:translate-y-1 active:shadow-none transition-all duration-100 group">
+<span class="material-symbols-outlined text-[48px] mb-2 group-hover:scale-110 transition-transform duration-200" data-icon="report">report</span>
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-on-primary block">Reportar un mensaje</span>
+</button>
+<div class="flex items-start gap-2 mt-4 px-2">
+<span class="material-symbols-outlined text-outline mt-1 icon-fill text-[20px]" data-icon="lock">lock</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-left leading-relaxed">
+                    El mensaje se analiza en tu teléfono. Nadie más lo ve. Tu información está 100% segura.
+                </p>
+</div>
+</div>
+<!-- Divider -->
+<div class="w-full border-t border-outline-variant opacity-50 my-2"></div>
+<!-- Secondary Action Section -->
+<div class="w-full flex flex-col gap-base w-full">
+<button class="w-full border-2 border-primary-container text-primary-container min-h-touch-target-min rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors duration-200 active:bg-primary-fixed-dim">
+<span class="material-symbols-outlined icon-thick" data-icon="folder_open">folder_open</span>
+<span class="font-label-lg text-label-lg">Ver mis reportes guardados</span>
+</button>
+</div>
+<!-- Institutional Trust Banner -->
+<div class="mt-8 bg-surface-container-low border border-outline-variant rounded-lg p-6 w-full flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-primary-container text-[40px] mb-3" data-icon="verified_user">verified_user</span>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Servicio Institucional</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Esta plataforma proporciona un entorno seguro y encriptado para el análisis de comunicaciones sospechosas.
+            </p>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 h-[80px] bg-surface dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-around items-center px-margin-mobile pb-safe md:hidden">
+<!-- Tab 1: Inicio (Active) -->
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-bold hover:bg-surface-container dark:hover:bg-surface-container-highest active:scale-95 transition-transform duration-100 flex-1 h-full rounded-lg">
+<div class="bg-primary-container/20 rounded-full py-1 px-4 mb-1">
+<span class="material-symbols-outlined icon-fill" data-icon="home">home</span>
+</div>
+<span class="font-label-md text-label-md">Inicio</span>
+</button>
+<!-- Tab 2: Mis reportes (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container dark:hover:bg-surface-container-highest active:scale-95 transition-transform duration-100 flex-1 h-full rounded-lg">
+<div class="py-1 px-4 mb-1">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+</div>
+<span class="font-label-md text-label-md">Mis reportes</span>
+</button>
+<!-- Tab 3: Ayuda (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant hover:bg-surface-container dark:hover:bg-surface-container-highest active:scale-95 transition-transform duration-100 flex-1 h-full rounded-lg">
+<div class="py-1 px-4 mb-1">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</div>
+<span class="font-label-md text-label-md">Ayuda</span>
+</button>
+</nav>
+<!-- Footer for Desktop (hidden on mobile to give way to BottomNav) -->
+<footer class="w-full py-stack-lg bg-background dark:bg-surface-dim flex flex-col items-center gap-base px-margin-mobile text-center hidden md:flex">
+<p class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface">Cupo Cero © 2024. Su información está encriptada y es 100% privada.</p>
+<div class="flex gap-4">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors cursor-pointer" href="#">Privacidad</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors cursor-pointer" href="#">Términos</a>
+</div>
+</footer>
+</body></html>

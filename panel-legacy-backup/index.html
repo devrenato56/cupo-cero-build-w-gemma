@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acceso — Panel CODISEC · Cupo Cero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+
+<body class="pagina-acceso">
+  <!-- RF-32: aviso permanente, tambien antes de entrar. -->
+  <div class="aviso-permanente" role="status">
+    <strong>Datos sintéticos de demostración.</strong>
+    Información agregada y anonimizada. Ningún dato identifica a una víctima.
+  </div>
+
+  <main class="acceso">
+    <form class="tarjeta acceso-tarjeta" id="form-acceso">
+      <div class="marca">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">
+          <path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
+        </svg>
+        <span>Cupo Cero</span>
+      </div>
+
+      <h1>Panel CODISEC</h1>
+      <p class="apoyo">
+        Acceso para comités distritales de seguridad ciudadana. Verás los
+        reportes de tu jurisdicción.
+      </p>
+
+      <label for="municipalidad">Municipalidad</label>
+      <select id="municipalidad" required></select>
+
+      <label for="clave">Credencial asignada</label>
+      <input type="password" id="clave" required autocomplete="current-password"
+        placeholder="Credencial de tu municipalidad">
+
+      <p class="error" id="error-acceso" role="alert" hidden></p>
+
+      <button type="submit" class="boton-primario">Entrar al panel</button>
+
+      <p class="nota-demo">
+        Demostración de hackathon: la credencial es <code>codisec2026</code>.
+        Un despliegue real usaría credenciales emitidas por cada municipalidad
+        contra un proveedor de identidad.
+      </p>
+    </form>
+  </main>
+
+  <script src="comun.js"></script>
+  <script src="acceso.js"></script>
+</body>
+
+</html>

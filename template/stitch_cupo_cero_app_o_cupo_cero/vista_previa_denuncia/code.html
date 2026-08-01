@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Vista Previa del PDF - Cupo Cero</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#dadada",
+                        "background": "#f9f9f9",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#e2e2e2",
+                        "on-tertiary-fixed-variant": "#354a53",
+                        "inverse-primary": "#bdc2ff",
+                        "inverse-on-surface": "#f1f1f1",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#8690ee",
+                        "surface-container": "#eeeeee",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed": "#071e27",
+                        "inverse-surface": "#2f3131",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#343d96",
+                        "tertiary-fixed": "#cfe6f2",
+                        "on-surface": "#1a1c1c",
+                        "on-primary-fixed": "#000767",
+                        "outline": "#767683",
+                        "on-secondary-fixed": "#281900",
+                        "outline-variant": "#c6c5d4",
+                        "secondary": "#7e5700",
+                        "on-tertiary-container": "#859ba6",
+                        "secondary-container": "#feb300",
+                        "surface-bright": "#f9f9f9",
+                        "surface-tint": "#4c56af",
+                        "primary-fixed": "#e0e0ff",
+                        "primary": "#000666",
+                        "surface-variant": "#e2e2e2",
+                        "surface": "#f9f9f9",
+                        "on-surface-variant": "#454652",
+                        "secondary-fixed-dim": "#ffba38",
+                        "tertiary": "#071e27",
+                        "on-secondary-fixed-variant": "#604100",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#bdc2ff",
+                        "surface-container-high": "#e8e8e8",
+                        "secondary-fixed": "#ffdeac",
+                        "on-background": "#1a1c1c",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#1a237e",
+                        "tertiary-container": "#1e333c",
+                        "surface-container-low": "#f3f3f3",
+                        "on-secondary-container": "#6a4800",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed-dim": "#b4cad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "20px",
+                        "stack-lg": "32px",
+                        "base": "8px",
+                        "touch-target-min": "56px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["20px", { "lineHeight": "30px", "fontWeight": "400" }],
+                        "body-md": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "label-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["16px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col pb-[80px]">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 border-b border-outline-variant bg-surface h-touch-target-min flex items-center px-margin-mobile">
+<div class="flex items-center gap-gutter">
+<span class="material-symbols-outlined text-primary" data-weight="fill" style="font-variation-settings: 'FILL' 1;">shield</span>
+<h1 class="font-headline-md text-headline-md-mobile text-primary">Cupo Cero</h1>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 mt-[56px] px-margin-mobile py-stack-lg flex flex-col gap-stack-lg">
+<!-- Header Section -->
+<div class="text-center space-y-base">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface">Vista previa de su reporte</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Su documento oficial ha sido generado y está listo para ser guardado.</p>
+</div>
+<!-- PDF Preview Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-gutter relative overflow-hidden">
+<!-- Simulated Document Header -->
+<div class="border-b-2 border-primary pb-4 mb-2 flex justify-between items-start">
+<div>
+<h3 class="font-label-lg text-label-lg text-primary tracking-wide">DENUNCIA FORMAL</h3>
+<p class="font-label-md text-label-md text-on-surface-variant mt-1">Ref: REP-2024-0892</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[32px]">gavel</span>
+</div>
+<!-- Simulated Document Body (Skeleton) -->
+<div class="space-y-4">
+<div class="space-y-2">
+<div class="h-4 bg-surface-variant rounded w-3/4"></div>
+<div class="h-4 bg-surface-variant rounded w-full"></div>
+<div class="h-4 bg-surface-variant rounded w-5/6"></div>
+</div>
+<div class="space-y-2 pt-4">
+<div class="h-4 bg-surface-variant rounded w-1/2"></div>
+<div class="h-4 bg-surface-variant rounded w-full"></div>
+<div class="h-4 bg-surface-variant rounded w-4/5"></div>
+<div class="h-4 bg-surface-variant rounded w-full"></div>
+</div>
+</div>
+<!-- Simulated Seal -->
+<div class="mt-8 flex justify-end">
+<div class="w-24 h-24 rounded-full border-4 border-error/20 flex items-center justify-center opacity-70 transform -rotate-12">
+<div class="text-center">
+<span class="material-symbols-outlined text-error/40 text-[40px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex flex-col gap-base mt-4">
+<button class="w-full h-touch-target-min bg-primary-container text-on-primary font-label-lg text-label-lg rounded flex items-center justify-center gap-2 active:opacity-80 transition-opacity shadow-[0_4px_0_0_rgba(26,35,126,0.3)]">
+<span class="material-symbols-outlined">download</span>
+                Descargar
+            </button>
+<button class="w-full h-touch-target-min border-2 border-primary-container text-primary-container font-label-lg text-label-lg rounded flex items-center justify-center gap-2 active:opacity-80 transition-opacity bg-transparent">
+<span class="material-symbols-outlined">share</span>
+                Compartir
+            </button>
+<button class="w-full h-touch-target-min text-primary font-label-md text-label-md underline flex items-center justify-center active:opacity-80 transition-opacity">
+                Editar datos
+            </button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 h-[80px] border-t border-outline-variant bg-surface flex justify-around items-center px-margin-mobile pb-safe">
+<!-- Tab 1: Inicio (Active) -->
+<button class="flex flex-col items-center justify-center text-primary font-bold hover:bg-surface-container active:scale-95 transition-transform duration-100 p-2 rounded-lg min-w-[64px]">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-md text-label-md mt-1">Inicio</span>
+</button>
+<!-- Tab 2: Mis reportes (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-100 p-2 rounded-lg min-w-[64px]">
+<span class="material-symbols-outlined">description</span>
+<span class="font-label-md text-label-md mt-1">Mis reportes</span>
+</button>
+<!-- Tab 3: Ayuda (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-100 p-2 rounded-lg min-w-[64px]">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md text-label-md mt-1">Ayuda</span>
+</button>
+</nav>
+</body></html>

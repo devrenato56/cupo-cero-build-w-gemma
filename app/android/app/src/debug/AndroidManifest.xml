@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Este permiso lo necesita el hot reload de Flutter para hablar con la
+         app desde el IDE.
+
+         Desde que existe el aporte anonimo, el manifest principal tambien
+         declara INTERNET, asi que esta declaracion ya no cambia lo que el APK
+         de release puede hacer. Se conserva porque Flutter la espera en las
+         compilaciones de desarrollo.
+    -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+</manifest>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 y superiores usan este archivo en lugar de allowBackup.
+
+  Cupo Cero excluye TODO de las copias de seguridad y de la transferencia entre
+  dispositivos. Los reportes guardados contienen evidencia de un delito que la
+  victima puede no haber denunciado todavia; sacarlos del telefono, aunque sea
+  hacia la copia de seguridad de la propia persona, crea una segunda ubicacion
+  con ese material fuera de nuestro control.
+
+  Es la misma logica de RNF-01 aplicada al almacenamiento: lo que se analiza en
+  el dispositivo, se queda en el dispositivo.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

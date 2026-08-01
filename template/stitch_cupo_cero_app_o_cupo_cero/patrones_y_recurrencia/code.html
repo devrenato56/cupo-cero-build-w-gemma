@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Inteligencia Municipal - Patrones</title>
+<!-- Google Fonts & Icons -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#001f25",
+                        "primary-container": "#1a237e",
+                        "on-secondary-fixed": "#00105c",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#343d96",
+                        "on-background": "#191c1e",
+                        "surface-container-low": "#f2f4f7",
+                        "on-primary-fixed": "#000767",
+                        "secondary": "#4355b9",
+                        "surface": "#f7f9fc",
+                        "surface-container-high": "#e6e8eb",
+                        "surface-tint": "#4c56af",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#8690ee",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#00353d",
+                        "on-tertiary-fixed-variant": "#004e59",
+                        "surface-container": "#eceef1",
+                        "background": "#f7f9fc",
+                        "outline": "#767683",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#eff1f4",
+                        "on-error": "#ffffff",
+                        "on-surface": "#191c1e",
+                        "inverse-primary": "#bdc2ff",
+                        "secondary-fixed-dim": "#bac3ff",
+                        "secondary-fixed": "#dee0ff",
+                        "tertiary": "#001e24",
+                        "inverse-surface": "#2d3133",
+                        "tertiary-fixed": "#a1efff",
+                        "secondary-container": "#8596ff",
+                        "outline-variant": "#c6c5d4",
+                        "on-secondary-container": "#11278e",
+                        "on-secondary-fixed-variant": "#293ca0",
+                        "surface-variant": "#e0e3e6",
+                        "surface-bright": "#f7f9fc",
+                        "surface-dim": "#d8dadd",
+                        "on-primary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary": "#000666",
+                        "primary-fixed-dim": "#bdc2ff",
+                        "tertiary-fixed-dim": "#44d8f1",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#e0e0ff",
+                        "on-tertiary-container": "#00a6bc",
+                        "on-surface-variant": "#454652",
+                        "surface-container-highest": "#e0e3e6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "20px",
+                        "xl": "32px",
+                        "sm": "8px",
+                        "md": "16px",
+                        "xs": "4px",
+                        "base": "4px",
+                        "lg": "24px",
+                        "margin": "40px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "headline-md-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-md-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface font-body-lg antialiased h-screen overflow-hidden flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-[280px] bg-surface border-r border-outline-variant flex flex-col py-lg px-md z-20">
+<!-- Brand/Header -->
+<div class="mb-xl flex items-center gap-md">
+<div class="w-12 h-12 bg-surface-container rounded-full flex items-center justify-center overflow-hidden shrink-0">
+<img alt="Escudo del Distrito" class="w-full h-full object-contain" data-alt="Official municipal district coat of arms shield, featuring a modern, minimal vector interpretation in deep indigo and white. It sits isolated against a neutral background. The crest is crisp, authoritative, and suitable for a government intelligence application. It evokes a sense of civic duty and security." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-VGuGpKUIs52UT32GQLGATFf1PifcreqH1HQPxjb4gfeM83J77_wlKTJEpY9-17qY-S4FzqwGN7ODMT-aemwpzVX3sNcnAuZOPlShkgr11wFDW1X1D7hgjSzsJ53gTS7Ydu0LeGUdLYJJKMRa03Jipv6JMO1TzdK4xycfdgUpAU-u1F9PVcKiPJgwk7VH4pbmFS3RvVPd1Bx423xbIHlSfQKW61DywIM4QtXEvmyQ6R3qYQohBShyiYfD00eiV5yF3oIQfhfR5X05"/>
+</div>
+<div>
+<h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight">Inteligencia Municipal</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Unidad de Extorsión</p>
+</div>
+</div>
+<!-- Navigation Tabs -->
+<nav class="flex-1 flex flex-col gap-sm">
+<a class="flex items-center gap-md px-md py-sm rounded-DEFAULT text-on-surface-variant hover:bg-surface-container transition-colors opacity-80 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-label-md text-label-md">Mapa de calor</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-DEFAULT text-on-surface-variant hover:bg-surface-container transition-colors opacity-80 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">notifications_active</span>
+<span class="font-label-md text-label-md">Alertas</span>
+</a>
+<!-- Active Tab: Patrones -->
+<a class="flex items-center gap-md px-md py-sm rounded-DEFAULT text-primary font-bold border-r-2 border-primary bg-primary-fixed opacity-80 transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">insights</span>
+<span class="font-label-md text-label-md">Patrones</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-DEFAULT text-on-surface-variant hover:bg-surface-container transition-colors opacity-80 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">assessment</span>
+<span class="font-label-md text-label-md">Reportes</span>
+</a>
+</nav>
+<!-- CTA -->
+<div class="mt-auto pt-lg">
+<button class="w-full bg-primary text-on-primary font-label-md text-label-md py-sm px-md rounded-DEFAULT flex items-center justify-center gap-sm hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined">add</span>
+                Nuevo Reporte
+            </button>
+</div>
+</aside>
+<!-- Main Layout Area -->
+<div class="flex-1 ml-[280px] flex flex-col h-full bg-background relative z-10">
+<!-- TopNavBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-280px)] h-16 bg-surface border-b border-outline-variant flex justify-between items-center px-margin z-20">
+<!-- Product Name -->
+<div class="font-title-lg text-title-lg text-primary font-medium">
+                Panel de Extorsión
+            </div>
+<!-- Navigation / Filters -->
+<div class="hidden md:flex items-center gap-lg h-full">
+<button class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md h-full flex items-center hover:scale-95 duration-150">Selector de Distrito</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md h-full flex items-center hover:scale-95 duration-150">Rango de Fechas</button>
+</div>
+<!-- Trailing Icons -->
+<div class="flex items-center gap-md">
+<button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Canvas (Content Area) -->
+<main class="flex-1 mt-16 p-margin overflow-hidden flex flex-col gap-lg">
+<!-- Tools Row (Search, Filters, Export CTA) -->
+<div class="flex items-center justify-between bg-surface-container-lowest p-md border border-outline-variant rounded-lg">
+<div class="flex items-center gap-md flex-1">
+<!-- Search -->
+<div class="relative w-72">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-10 pr-3 py-sm bg-surface-container border border-outline-variant rounded-DEFAULT font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors" placeholder="Buscar por ID, Tipo, Sector..." type="text"/>
+</div>
+<!-- Filters -->
+<button class="flex items-center gap-sm px-md py-sm border border-outline-variant rounded-DEFAULT text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+                        Filtros Avanzados
+                    </button>
+<button class="flex items-center gap-sm px-md py-sm border border-outline-variant rounded-DEFAULT text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">date_range</span>
+                        Últimos 30 Días
+                    </button>
+</div>
+<!-- Export CTA -->
+<button class="flex items-center gap-sm px-md py-sm bg-primary text-on-primary rounded-DEFAULT font-label-md text-label-md hover:opacity-90 transition-opacity shadow-sm">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                    Exportar para Fiscalía
+                </button>
+</div>
+<!-- Complex Layout: Table (Left) & Side Panel (Right) -->
+<div class="flex-1 flex gap-gutter min-h-0">
+<!-- Data Table Container -->
+<div class="flex-[2] bg-surface-container-lowest border border-outline-variant rounded-lg flex flex-col overflow-hidden">
+<!-- Table Header -->
+<div class="bg-surface-container-low border-b border-outline-variant grid grid-cols-12 px-md py-sm gap-md">
+<div class="col-span-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider flex items-center">ID Patrón</div>
+<div class="col-span-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider flex items-center">Modus Operandi</div>
+<div class="col-span-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider flex items-center">Repeticiones</div>
+<div class="col-span-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider flex items-center">Fechas Activas</div>
+<div class="col-span-3 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider flex items-center">Sectores Impactados</div>
+</div>
+<!-- Table Body (Scrollable) -->
+<div class="overflow-y-auto flex-1">
+<!-- Row 1 (Active/Selected) -->
+<div class="grid grid-cols-12 px-md py-sm gap-md border-b border-outline-variant items-center bg-primary-fixed cursor-pointer transition-colors min-h-[48px]">
+<div class="col-span-2 font-body-md text-body-md text-on-surface font-medium font-mono">EXT-***-892</div>
+<div class="col-span-2 flex items-center gap-xs">
+<span class="px-2 py-1 bg-error-container text-on-error-container font-label-md text-[10px] rounded-DEFAULT">Préstamo "Gota a Gota"</span>
+</div>
+<div class="col-span-2 font-body-md text-body-md text-on-surface">14 Eventos</div>
+<div class="col-span-3 font-body-md text-body-md text-on-surface-variant truncate">02 Mar 2024 - Presente</div>
+<div class="col-span-3 flex flex-wrap gap-xs">
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant rounded font-label-md text-[10px]">Centro</span>
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant rounded font-label-md text-[10px]">Mercado Norte</span>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="grid grid-cols-12 px-md py-sm gap-md border-b border-outline-variant items-center hover:bg-surface-container-low cursor-pointer transition-colors min-h-[48px]">
+<div class="col-span-2 font-body-md text-body-md text-on-surface font-medium font-mono">EXT-***-441</div>
+<div class="col-span-2 flex items-center gap-xs">
+<span class="px-2 py-1 bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-[10px] rounded-DEFAULT">Llamada Virtual</span>
+</div>
+<div class="col-span-2 font-body-md text-body-md text-on-surface">8 Eventos</div>
+<div class="col-span-3 font-body-md text-body-md text-on-surface-variant truncate">15 Abr 2024 - 28 Abr 2024</div>
+<div class="col-span-3 flex flex-wrap gap-xs">
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant rounded font-label-md text-[10px]">Residencial Este</span>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="grid grid-cols-12 px-md py-sm gap-md border-b border-outline-variant items-center hover:bg-surface-container-low cursor-pointer transition-colors min-h-[48px]">
+<div class="col-span-2 font-body-md text-body-md text-on-surface font-medium font-mono">EXT-***-905</div>
+<div class="col-span-2 flex items-center gap-xs">
+<span class="px-2 py-1 bg-secondary-fixed text-on-secondary-fixed font-label-md text-[10px] rounded-DEFAULT">Cobro Presencial (Comercio)</span>
+</div>
+<div class="col-span-2 font-body-md text-body-md text-on-surface">22 Eventos</div>
+<div class="col-span-3 font-body-md text-body-md text-on-surface-variant truncate">10 Ene 2024 - 15 May 2024</div>
+<div class="col-span-3 flex flex-wrap gap-xs">
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant rounded font-label-md text-[10px]">Polígono Industrial</span>
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant rounded font-label-md text-[10px]">Centro</span>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="grid grid-cols-12 px-md py-sm gap-md border-b border-outline-variant items-center hover:bg-surface-container-low cursor-pointer transition-colors min-h-[48px]">
+<div class="col-span-2 font-body-md text-body-md text-on-surface font-medium font-mono">EXT-***-112</div>
+<div class="col-span-2 flex items-center gap-xs">
+<span class="px-2 py-1 bg-error-container text-on-error-container font-label-md text-[10px] rounded-DEFAULT">Préstamo "Gota a Gota"</span>
+</div>
+<div class="col-span-2 font-body-md text-body-md text-on-surface">5 Eventos</div>
+<div class="col-span-3 font-body-md text-body-md text-on-surface-variant truncate">01 May 2024 - Presente</div>
+<div class="col-span-3 flex flex-wrap gap-xs">
+<span class="px-2 py-0.5 border border-outline-variant text-on-surface-variant rounded font-label-md text-[10px]">Sur Sector 4</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Panel (Timeline / Detail View) -->
+<aside class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg p-md flex flex-col h-full overflow-hidden relative shadow-[0_4px_20px_rgba(0,0,0,0.05)]">
+<!-- Header -->
+<div class="flex items-start justify-between border-b border-outline-variant pb-sm mb-md">
+<div>
+<div class="font-label-md text-label-md text-on-surface-variant uppercase mb-xs">Detalle de Patrón</div>
+<h2 class="font-title-lg text-title-lg text-primary font-bold font-mono">EXT-***-892</h2>
+</div>
+<button class="text-on-surface-variant hover:text-error transition-colors flex items-center">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Summary Stats -->
+<div class="grid grid-cols-2 gap-sm mb-md">
+<div class="p-sm bg-surface-container rounded-DEFAULT">
+<div class="font-label-md text-[10px] text-on-surface-variant uppercase">Riesgo Calculado</div>
+<div class="font-title-lg text-title-lg text-error font-bold flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px] text-error">warning</span>
+                                ALTO
+                            </div>
+</div>
+<div class="p-sm bg-surface-container rounded-DEFAULT">
+<div class="font-label-md text-[10px] text-on-surface-variant uppercase">Frecuencia</div>
+<div class="font-title-lg text-title-lg text-on-surface font-bold">Cada 3-4 días</div>
+</div>
+</div>
+<!-- Timeline Content (Scrollable) -->
+<div class="flex-1 overflow-y-auto pr-sm relative">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase mb-md sticky top-0 bg-surface-container-lowest py-2 z-10">Línea de Tiempo del Patrón</h3>
+<!-- Timeline Node -->
+<div class="relative pl-lg pb-md">
+<!-- Line -->
+<div class="absolute left-[11px] top-6 bottom-0 w-[2px] bg-outline-variant"></div>
+<!-- Dot -->
+<div class="absolute left-2 top-1.5 w-2 h-2 rounded-full bg-error border-2 border-surface-container-lowest ring-2 ring-error"></div>
+<div class="font-label-md text-[11px] text-on-surface-variant mb-xs">15 May 2024 - 14:30 (Ayer)</div>
+<div class="bg-surface-container-low border border-outline-variant p-sm rounded-DEFAULT">
+<div class="font-label-md text-on-surface mb-xs">Reporte Anónimo (Comercio Local)</div>
+<p class="font-body-md text-[12px] text-on-surface-variant leading-snug">Sujetos en motocicleta negra visitan local comercial exigiendo pago semanal. Mencionan "cuota de seguridad".</p>
+</div>
+</div>
+<!-- Timeline Node -->
+<div class="relative pl-lg pb-md">
+<div class="absolute left-[11px] top-6 bottom-0 w-[2px] bg-outline-variant"></div>
+<div class="absolute left-2 top-1.5 w-2 h-2 rounded-full bg-primary border-2 border-surface-container-lowest ring-2 ring-primary"></div>
+<div class="font-label-md text-[11px] text-on-surface-variant mb-xs">12 May 2024 - 09:15</div>
+<div class="bg-surface-container-low border border-outline-variant p-sm rounded-DEFAULT">
+<div class="font-label-md text-on-surface mb-xs">Alerta de Inteligencia Múltiple</div>
+<p class="font-body-md text-[12px] text-on-surface-variant leading-snug">Se detectan 3 reportes en un radio de 500m con descripciones vehiculares coincidentes.</p>
+</div>
+</div>
+<!-- Timeline Node -->
+<div class="relative pl-lg pb-md">
+<div class="absolute left-[11px] top-6 bottom-0 w-[2px] bg-outline-variant"></div>
+<div class="absolute left-2 top-1.5 w-2 h-2 rounded-full bg-outline border-2 border-surface-container-lowest ring-2 ring-outline"></div>
+<div class="font-label-md text-[11px] text-on-surface-variant mb-xs">08 May 2024 - 18:00</div>
+<div class="bg-surface-container-low border border-outline-variant p-sm rounded-DEFAULT">
+<div class="font-label-md text-on-surface mb-xs">Denuncia Formal Ministerio Público</div>
+<p class="font-body-md text-[12px] text-on-surface-variant leading-snug">Expediente MP-2024-XXX. Victima reporta amenazas directas tras rechazar pago inicial.</p>
+</div>
+</div>
+<!-- Timeline Node (End) -->
+<div class="relative pl-lg">
+<div class="absolute left-2 top-1.5 w-2 h-2 rounded-full bg-outline border-2 border-surface-container-lowest ring-2 ring-outline"></div>
+<div class="font-label-md text-[11px] text-on-surface-variant mb-xs">02 Mar 2024</div>
+<div class="font-body-md text-[12px] text-on-surface-variant italic">Primer incidente registrado de este patrón.</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</body></html>

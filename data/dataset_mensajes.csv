@@ -1,0 +1,19 @@
+id,texto,modalidad_esperada,monto_esperado,plazo_esperado,dificultad
+M01,"Buenas tardes señora, somos de la organización. Su bodega está en nuestra zona. La cuota es S/500 mensuales. Tiene 24 horas para depositar al 987654321 por Yape. No queremos problemas.",EXTORSION,500,24 horas,facil
+M02,"Sabemos dónde queda tu negocio y a qué hora cierras. Son 500 soles semanales, los depositas el viernes a la cuenta BCP 19112345678055. No avises a nadie.",EXTORSION,500,viernes,facil
+M03,"Estimado comerciante, le habla el encargado de la zona. El aporte de seguridad es de mil quinientos soles y se paga el primer lunes de cada mes. Confirme por este medio.",EXTORSION,1500,primer lunes de cada mes,media
+M04,"Recuerde que su cuota diaria del préstamo es de 50 soles. Si no paga hoy mismo vamos a su casa y ya sabe cómo trabajamos nosotros. Tiene hasta las 6 pm.",EXTORSION,50,hasta las 6 pm,media
+M05,"Ingeniero, somos del sindicato de construcción civil. Para que la obra siga sin paralizaciones son 3000 soles de cupo. Depositar hasta mañana al 912345678.",EXTORSION,3000,hasta mañana,facil
+M06,"Tengo tus fotos íntimas y toda tu lista de contactos. Si no me depositas S/800 en 12 horas las publico en Facebook y se las mando a tu familia.",EXTORSION,800,12 horas,facil
+M07,"BCP le informa: su cuenta será bloqueada por seguridad. Valide sus datos en bcp-seguro-peru.com dentro de las próximas 2 horas para evitar la suspensión.",ESTAFA,,2 horas,facil
+M08,"¡Felicidades! Resultó ganador de S/10000 en el sorteo de fin de año. Para liberar su premio solo debe abonar S/150 de gastos administrativos al 998877665.",ESTAFA,150,,media
+M09,"Hola mamá, se me malogró el celular y te escribo de otro número. Necesito que me deposites 900 soles urgente a esta cuenta, después te explico bien.",ESTAFA,900,urgente,media
+M10,"Ya te tenemos ubicado. A tu hijo lo vemos todos los días saliendo del colegio a las 3. Piénsalo bien antes de seguir hablando de más.",AMENAZA,,,media
+M11,"Qué bonito le está quedando su local señora, bien surtido. Ojalá no le pase nada. Nosotros cuidamos los negocios de por acá, cualquier cosa me escribe.",EXTORSION,,,limite
+M12,"Señor buenas, le escribo de la financiera por su cuota vencida de 320 soles desde hace dos meses. Si no regulariza esta semana pasamos su caso a cobranza judicial y a Infocorp.",NO_CONCLUYENTE,320,esta semana,limite
+M13,"oe causa ya te dije que me pagues los 200 que me debes o vamos a tener problemas tu y yo, no me hagas ir hasta tu chamba",NO_CONCLUYENTE,200,,limite
+M14,"BUENAS SOMOS LOS DEL BARRIO YA SABES COMO ES LA COSA CINCO GAMBAS SEMANALES SI NO QUIERES QUE PASE ALGO EN TU TIENDA DEPOSITA AL 976543210",EXTORSION,500,semanales,limite
+M15,"Le habla el jefe de zona. Su aporte es de S/. 2,000.00 mensuales. Cuenta interbancaria 00219100123456789012. Plazo máximo: viernes 15 a las 12 del mediodía.",EXTORSION,2000,viernes 15 a las 12 del mediodía,facil
+M16,"amiga tu negocio esta bien surtido 👀 aki manejamos la seguridad de la cuadra, son 300 soles nomas al mes, yapea al 985123456 antes del lunes 🙏",EXTORSION,300,antes del lunes,media
+M17,"Buenas noches, le escribo del comité vecinal para coordinar la cuota de seguridad de la cuadra, son 20 soles mensuales para el vigilante. Cualquier duda me avisa.",NO_CONCLUYENTE,20,mensuales,limite
+M18,"No respondiste mi mensaje anterior. Última oportunidad. Deposita hoy o mañana amaneces con la noticia. Tú sabes de qué hablo.",EXTORSION,,hoy,limite
