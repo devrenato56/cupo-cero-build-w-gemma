@@ -41,8 +41,30 @@ export function puntoEnPoligono(lat, lng, poligono) {
 }
 
 export function obtenerRadioHeatmap(zoom) {
-  if (zoom <= 13) return 28;
-  if (zoom <= 14) return 20;
-  if (zoom <= 15) return 14;
-  return 10;
+  if (zoom <= 11.5) return 36;
+  if (zoom <= 13) return 26;
+  if (zoom <= 14) return 18;
+  return 12;
 }
+
+export const MAP_ZOOM_CONSTANTS = {
+  HEATMAP_MAX_ZOOM: 13.5,
+  CLUSTER_MIN_ZOOM: 11.5,
+  CLUSTER_MAX_ZOOM: 15.0,
+  POINTS_MIN_ZOOM: 14.5,
+};
+
+export function formatClusterCount(count) {
+  if (count >= 1000) {
+    return (count / 1000).toFixed(1) + 'k';
+  }
+  return count.toString();
+}
+
+export function getClusterSizePx(count) {
+  if (count < 10) return 28;
+  if (count < 50) return 34;
+  if (count < 200) return 40;
+  return 46;
+}
+

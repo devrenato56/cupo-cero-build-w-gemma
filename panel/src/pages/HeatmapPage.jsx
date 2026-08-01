@@ -1,15 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ExtortionMap } from '../components/map/ExtortionMap';
 import { useMapReports } from '../hooks/useMapReports';
 import { useMunicipality } from '../context/MunicipalityContext';
 import { StatCard } from '../components/common/StatCard';
 import { LoadingState } from '../components/common/LoadingState';
-import { FileText, DollarSign, AlertTriangle, Users } from 'lucide-react';
-import { MODALIDADES } from '../utils/constants';
+import { FileText, DollarSign, AlertTriangle, Users, X, Layers, MapPin } from 'lucide-react';
+import { MODALIDADES, RANGOS } from '../utils/constants';
 
 export function HeatmapPage() {
   const { selectedDistrict } = useMunicipality();
   const { points, metrics, patterns, loading } = useMapReports();
+  const [selectedEntity, setSelectedEntity] = useState(null);
 
   if (loading && !metrics) {
     return (
@@ -23,82 +24,165 @@ export function HeatmapPage() {
     <div className="flex h-full w-full overflow-hidden">
       {/* MAP CENTER VIEWPORT */}
       <div className="flex-1 h-full relative">
-        <ExtortionMap points={points} />
+        <ExtortionMap
+          points={points}
+          onSelectEntity={setSelectedEntity}
+        />
       </div>
 
       {/* OPERATIVE SUMMARY RIGHT SIDEBAR */}
       <aside className="w-80 min-w-[320px] bg-white border-l border-[#D8E1EE] p-5 flex flex-col gap-4 overflow-y-auto z-20">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-[#0B1E52]">Resumen Operativo</h2>
-          <span className="text-[11px] bg-[#EDF4FC] text-[#52627C] font-semibold px-2.5 py-1 rounded-lg border border-[#DCE8F7]">
-            Actualizado hoy
-          </span>
-        </div>
-
-        {/* Card 1: Reportes Semana */}
-        <StatCard
-          title="Reportes (Semana)"
-          icon={FileText}
-          value={metrics?.reportes_periodo ?? 147}
-          badgeText={`+${metrics?.variacion_porcentual ?? 12}%`}
-          badgeVariant="primary"
-          subtext="Frente a 131 la semana anterior"
-        />
-
-        {/* Card 2: Monto Promedio Exigido */}
-        <StatCard
-          title="Monto Promedio Exigido"
-          icon={DollarSign}
-          value={`S/ ${(metrics?.monto_promedio ?? 1200).toLocaleString('es-PE')}`}
-        >
-          <div className="w-full h-1.5 bg-[#EDF4FC] rounded-full overflow-hidden my-1">
-            <div className="h-full bg-[#123B7A] rounded-full w-[45%]" />
-          </div>
-          <div className="flex justify-between text-[11px] text-[#52627C] font-semibold">
-            <span>S/ {metrics?.monto_min ?? 50} (Min)</span>
-            <span>S/ {(metrics?.monto_max ?? 15000).toLocaleString('es-PE')} (Max)</span>
-          </div>
-        </StatCard>
-
-        {/* Card 3: Sector Más Crítico */}
-        <div className="bg-[#EDF4FC] border border-[#D8E1EE] rounded-2xl p-4 flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#0B1E52]">
-            <AlertTriangle className="w-4 h-4 text-rose-600" />
-            <span>Sector Más Crítico</span>
-          </div>
-
-          <h3 className="text-sm font-black text-[#0B1E52]">
-            {metrics?.sector_critico_nombre || `Zona Norte (${selectedDistrict})`}
-          </h3>
-
-          <ul className="flex flex-col gap-1.5 mt-1">
-            {metrics?.desglose_critico?.map((item, idx) => (
-              <li key={idx} className="flex items-center justify-between text-xs bg-white border border-[#D8E1EE] rounded-xl p-2">
-                <span className="font-semibold text-[#111B3A]">{item.lugar}</span>
-                <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${idx === 0 ? 'bg-rose-100 text-rose-700' : 'bg-[#EDF4FC] text-[#0B1E52]'}`}>
-                  {item.casos} casos
+        {selectedEntity ? (
+          /* VISTA DEDICADA: ÁREA / SECTOR SELECCIONADO */
+          <div className="flex flex-col gap-4 animate-in fade-in duration-200">
+            <div className="flex items-center justify-between border-b border-[#D8E1EE] pb-3">
+              <div>
+                <h2 className="text-sm font-extrabold text-[#0B1E52]">Resumen del área seleccionada</h2>
+                <span className="text-[11px] text-[#52627C] font-semibold">
+                  {selectedEntity.type === 'cluster' ? 'Agrupación de denuncias' : 'Denuncia individual'}
                 </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Card 4: Patrones en tu Distrito */}
-        <StatCard title="Patrones en tu Distrito" icon={Users}>
-          <div className="flex flex-col gap-2 mt-1">
-            {patterns.slice(0, 3).map((p) => (
-              <div key={p.id || p.id_enmascarado} className="bg-[#EDF4FC] p-3 rounded-xl text-xs border border-[#DCE8F7]">
-                <div className="flex justify-between font-extrabold text-[#0B1E52]">
-                  <span>ID: {p.id_enmascarado || p.id}</span>
-                  <span className="text-[#123B7A]">{p.repeticiones || p.denunciasVinculadas} denuncias</span>
-                </div>
-                <div className="text-[11px] text-[#52627C] font-semibold mt-0.5">
-                  Modalidad: {MODALIDADES[p.modalidad] || p.modalidad}
-                </div>
               </div>
-            ))}
+              <button
+                onClick={() => setSelectedEntity(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+                title="Limpiar selección"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {selectedEntity.type === 'cluster' ? (
+              <>
+                <div className="bg-[#EDF4FC] border border-[#DCE8F7] rounded-2xl p-4 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-black text-[#0B1E52]">
+                      <Layers className="w-4 h-4 text-[#123B7A]" />
+                      <span>Clúster de denuncias</span>
+                    </div>
+                    <span className="bg-[#0B1E52] text-white text-xs font-black px-2.5 py-0.5 rounded-full">
+                      {selectedEntity.count} casos
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#52627C] leading-relaxed mt-1">
+                    Concentración agrupada en {selectedDistrict}. Acerca el mapa para desagrupar o examinar denuncias individuales.
+                  </p>
+                </div>
+
+                <StatCard
+                  title="Focos de la zona"
+                  icon={FileText}
+                  value={`${selectedEntity.count} denuncias`}
+                  subtext="Ubicación anonimizada a nivel de celda (k ≥ 3)"
+                />
+              </>
+            ) : (
+              <>
+                <div className="bg-[#EDF4FC] border border-[#DCE8F7] rounded-2xl p-4 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-xs text-[#0B1E52]">
+                      ID: DEN-{String(selectedEntity.data?.id || 1).padStart(5, '0')}
+                    </span>
+                    <span className="bg-rose-100 text-rose-700 font-extrabold text-[10px] px-2 py-0.5 rounded-full">
+                      En seguimiento
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 text-xs text-[#111B3A]">
+                    <div><strong>Jurisdicción:</strong> {selectedDistrict}</div>
+                    <div><strong>Modalidad:</strong> {MODALIDADES[selectedEntity.data?.modalidad] || 'Extorsión telefónica'}</div>
+                    <div><strong>Monto exigido:</strong> {RANGOS[selectedEntity.data?.rango] || 'S/ 500 - S/ 1,500'}</div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-500 font-medium">
+                  🔒 Cumplimiento estricto Ley N.º 29733: No contiene nombres ni ubicaciones domiciliarias de víctimas.
+                </div>
+              </>
+            )}
+
+            <button
+              onClick={() => setSelectedEntity(null)}
+              className="w-full bg-[#EDF4FC] hover:bg-[#DCE8F7] text-[#0B1E52] font-extrabold text-xs py-2.5 rounded-xl border border-[#D8E1EE] transition-all cursor-pointer mt-2"
+            >
+              Volver al resumen general del distrito
+            </button>
           </div>
-        </StatCard>
+        ) : (
+          /* VISTA GENERAL DISTRITAL */
+          <>
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-[#0B1E52]">Resumen Operativo</h2>
+              <span className="text-[11px] bg-[#EDF4FC] text-[#52627C] font-semibold px-2.5 py-1 rounded-lg border border-[#DCE8F7]">
+                Actualizado hoy
+              </span>
+            </div>
+
+            {/* Card 1: Reportes Semana */}
+            <StatCard
+              title="Reportes (Semana)"
+              icon={FileText}
+              value={metrics?.reportes_periodo ?? 147}
+              badgeText={`+${metrics?.variacion_porcentual ?? 12}%`}
+              badgeVariant="primary"
+              subtext="Frente a 131 la semana anterior"
+            />
+
+            {/* Card 2: Monto Promedio Exigido */}
+            <StatCard
+              title="Monto Promedio Exigido"
+              icon={DollarSign}
+              value={`S/ ${(metrics?.monto_promedio ?? 1200).toLocaleString('es-PE')}`}
+            >
+              <div className="w-full h-1.5 bg-[#EDF4FC] rounded-full overflow-hidden my-1">
+                <div className="h-full bg-[#123B7A] rounded-full w-[45%]" />
+              </div>
+              <div className="flex justify-between text-[11px] text-[#52627C] font-semibold">
+                <span>S/ {metrics?.monto_min ?? 50} (Min)</span>
+                <span>S/ {(metrics?.monto_max ?? 15000).toLocaleString('es-PE')} (Max)</span>
+              </div>
+            </StatCard>
+
+            {/* Card 3: Sector Más Crítico */}
+            <div className="bg-[#EDF4FC] border border-[#D8E1EE] rounded-2xl p-4 flex flex-col gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#0B1E52]">
+                <AlertTriangle className="w-4 h-4 text-rose-600" />
+                <span>Sector Más Crítico</span>
+              </div>
+
+              <h3 className="text-sm font-black text-[#0B1E52]">
+                {metrics?.sector_critico_nombre || `Zona Norte (${selectedDistrict})`}
+              </h3>
+
+              <ul className="flex flex-col gap-1.5 mt-1">
+                {metrics?.desglose_critico?.map((item, idx) => (
+                  <li key={idx} className="flex items-center justify-between text-xs bg-white border border-[#D8E1EE] rounded-xl p-2">
+                    <span className="font-semibold text-[#111B3A]">{item.lugar}</span>
+                    <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-md ${idx === 0 ? 'bg-rose-100 text-rose-700' : 'bg-[#EDF4FC] text-[#0B1E52]'}`}>
+                      {item.casos} casos
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Card 4: Patrones en tu Distrito */}
+            <StatCard title="Patrones en tu Distrito" icon={Users}>
+              <div className="flex flex-col gap-2 mt-1">
+                {patterns.slice(0, 3).map((p) => (
+                  <div key={p.id || p.id_enmascarado} className="bg-[#EDF4FC] p-3 rounded-xl text-xs border border-[#DCE8F7]">
+                    <div className="flex justify-between font-extrabold text-[#0B1E52]">
+                      <span>ID: {p.id_enmascarado || p.id}</span>
+                      <span className="text-[#123B7A]">{p.repeticiones || p.denunciasVinculadas} denuncias</span>
+                    </div>
+                    <div className="text-[11px] text-[#52627C] font-semibold mt-0.5">
+                      Modalidad: {MODALIDADES[p.modalidad] || p.modalidad}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </StatCard>
+          </>
+        )}
       </aside>
     </div>
   );

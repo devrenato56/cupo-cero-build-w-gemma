@@ -12,11 +12,89 @@
   width: 100px;
   height: 8px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #dce8f7 0%, #2459a9 50%, #07143b 100%);
+  background: linear-gradient(90deg, #fef08a 0%, #f97316 40%, #dc2626 75%, #7f1d1d 100%);
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(11, 30, 82, 0.1), 0 8px 10px -6px rgba(11, 30, 82, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 20px 30px -10px rgba(11, 30, 82, 0.2);
   padding: 4px;
+  border: 1px solid #D8E1EE;
+}
+
+.leaflet-popup-tip {
+  background: white;
+}
+
+/* Cluster Markers (Level 2 Zoom) */
+.cupocero-cluster-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: white;
+  font-weight: 800;
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 4px 12px rgba(11, 30, 82, 0.35);
+  border: 2px solid #ffffff;
+  transition: transform 0.15s ease-out;
+  cursor: pointer;
+}
+
+.cupocero-cluster-marker:hover {
+  transform: scale(1.12);
+  z-index: 9999 !important;
+}
+
+.cupocero-cluster-sm {
+  background: linear-gradient(135deg, #123B7A 0%, #0B1E52 100%);
+  font-size: 11px;
+}
+
+.cupocero-cluster-md {
+  background: linear-gradient(135deg, #2459A9 0%, #123B7A 100%);
+  font-size: 12px;
+}
+
+.cupocero-cluster-lg {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  font-size: 13px;
+}
+
+.cupocero-cluster-xl {
+  background: linear-gradient(135deg, #991b1b 0%, #450a0a 100%);
+  font-size: 14px;
+}
+
+/* Discrete Individual Incident Points (Level 3 Zoom) */
+.cupocero-incident-point {
+  width: 9px;
+  height: 9px;
+  background-color: #dc2626;
+  border: 1.5px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
+  cursor: pointer;
+}
+
+.cupocero-incident-point:hover {
+  transform: scale(1.5);
+  background-color: #991b1b;
+}
+
+/* Pulsing animated map markers */
+@keyframes mapPulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+  }
+  70% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 12px rgba(220, 38, 38, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
 }
