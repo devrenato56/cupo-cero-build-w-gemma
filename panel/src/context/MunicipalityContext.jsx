@@ -6,12 +6,8 @@ import { useAuth } from './AuthContext';
 const MunicipalityContext = createContext();
 
 export function MunicipalityProvider({ children }) {
-  const { municipality, setMunicipality } = useAuth();
+  const { municipality, activeMunicipality } = useAuth();
   const [distritos] = useState(distritosOrdenados());
-
-  const selectDistrict = (district) => {
-    setMunicipality(district);
-  };
 
   const currentCentroid = CENTROIDES[municipality] || [-11.9769, -77.0058];
   const currentPolygon = obtenerPoligonoDistrito(municipality);
@@ -19,7 +15,7 @@ export function MunicipalityProvider({ children }) {
   return (
     <MunicipalityContext.Provider value={{
       selectedDistrict: municipality,
-      selectDistrict,
+      municipality: activeMunicipality || { id: municipality?.toLowerCase(), name: municipality },
       distritos,
       currentCentroid,
       currentPolygon

@@ -1,6 +1,6 @@
 import React from 'react';
-import { NavLink as RouterNavLink } from 'react-router-dom';
-import { Shield, Map, Bell, Activity, FileText, FileSpreadsheet } from 'lucide-react';
+import { NavLink as RouterNavLink, Link } from 'react-router-dom';
+import { Map, Bell, Activity, FileText, FileSpreadsheet } from 'lucide-react';
 
 export function Sidebar() {
   const navItems = [
@@ -13,16 +13,18 @@ export function Sidebar() {
 
   return (
     <aside className="w-60 min-w-[240px] bg-white border-r border-[#D8E1EE] flex flex-col p-5 z-20">
-      {/* Brand Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 rounded-xl bg-[#0B1E52] text-white flex items-center justify-center shadow-sm">
-          <Shield className="w-6 h-6" />
-        </div>
-        <div className="flex flex-col">
-          <span className="font-extrabold text-sm text-[#0B1E52] leading-tight">Inteligencia Municipal</span>
-          <span className="text-[11px] text-[#52627C] font-semibold">Unidad de Extorsión</span>
-        </div>
-      </div>
+      {/* Brand Header / Logo Link */}
+      <Link
+        to="/mapa"
+        aria-label="Ir al Mapa de Calor"
+        className="flex items-center mb-6 p-1.5 -mx-1.5 rounded-xl hover:bg-[#EDF4FC] transition-colors group cursor-pointer"
+      >
+        <img
+          src="/logo_con_letras.png"
+          alt="Logo de CupoCero"
+          className="h-10 w-auto object-contain max-w-full"
+        />
+      </Link>
 
       {/* Navigation */}
       <nav className="flex flex-col gap-1.5 flex-1">

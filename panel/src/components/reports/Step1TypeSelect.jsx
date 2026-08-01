@@ -45,7 +45,7 @@ export function Step1TypeSelect({ selectedType, onSelectType }) {
     {
       id: 'ejecutivo',
       title: 'Reporte ejecutivo de alta dirección',
-      desc: 'Versión sintética de alto nivel enfocada exclusivamente en decisiones clave e indicadores macro.',
+      desc: 'Versión ejecutiva de alto nivel enfocada exclusivamente en decisiones clave e indicadores macro.',
       ext: '2-3 páginas',
       usage: 'Alcaldía y despacho de alta dirección.',
       icon: ShieldCheck,

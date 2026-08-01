@@ -4,6 +4,8 @@ import { authService } from '../services/authService';
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
+  // Aislamiento por Tenant / Municipalidad:
+  // TODO: Conectar aquí con el backend de autenticación real (JWT/OAuth) para obtener las credenciales y el municipalityId del usuario autenticado.
   const [municipality, setMunicipality] = useState(() => authService.getCurrentSession() || 'San Juan de Lurigancho');
   const [isAuthenticated, setIsAuthenticated] = useState(() => authService.isAuthenticated());
 
@@ -18,8 +20,13 @@ export function AuthProvider({ children }) {
     setIsAuthenticated(false);
   };
 
+  const activeMunicipality = {
+    id: municipality.toLowerCase().replace(/\s+/g, '-'),
+    name: municipality,
+  };
+
   return (
-    <AuthContext.Provider value={{ isAuthenticated, municipality, setMunicipality, login, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, municipality, activeMunicipality, user: { district: municipality }, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
