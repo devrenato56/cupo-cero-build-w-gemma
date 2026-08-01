@@ -1,0 +1,20 @@
+{
+  "salida_gemma": {
+    "clasificacion": "EXTORSION^|AMENAZA^|ESTAFA^|NO_CONCLUYENTE",
+    "confianza": 0.0,
+    "numero_emisor": "string^|null",
+    "monto": { "valor": 0, "moneda": "PEN" },
+    "plazo": "string^|null",
+    "cuenta_destino": "string^|null",
+    "tipo_amenaza": "string^|null",
+    "fecha_recepcion": "YYYY-MM-DD^|null"
+  },
+  "payload_aporte_anonimo": {
+    "sector": "string",
+    "fecha": "YYYY-MM-DD",
+    "modalidad": "string",
+    "rango_monto": "0-500^|500-1500^|1500-5000^|5000+",
+    "hash_numero": "sha256",
+    "hash_cuenta": "sha256"
+  }
+}
